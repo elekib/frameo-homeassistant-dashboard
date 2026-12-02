@@ -48,8 +48,10 @@ function start(cfg) {
     if (!(state && state.fatal)) setText('stale', staleLabel(lastOk, Date.now()));
   }
 
+  // frame-1: ?theme=day or ?theme=night in the page address forces a theme (for previews).
+  var forced = (typeof location !== 'undefined' && /[?&]theme=(day|night)/.exec(location.search || '')) || null;
   function applyTheme() {
-    var cls = isNight(store['sun.sun'], new Date()) ? 'night' : 'day';
+    var cls = forced ? forced[1] : isNight(store['sun.sun'], new Date()) ? 'night' : 'day';
     if (document.documentElement.className !== cls) document.documentElement.className = cls;
   }
 
@@ -61,9 +63,9 @@ function start(cfg) {
     toastTimer = setTimeout(function () { $('toast').style.display = 'none'; }, 4000);
   }
 
-  var VIEWS = { home: 'view-home', forecast: 'view-forecast', calendar: 'view-cal', climate: 'view-climate', lights: 'view-lights',
+  var VIEWS = { home: 'view-home', prayer: 'view-prayer', quran: 'view-quran', cameras: 'view-cams', forecast: 'view-forecast', calendar: 'view-cal', climate: 'view-climate', lights: 'view-lights',
     music: 'view-music', ev: 'view-ev', recipes: 'view-recipes' };
-  var NAV = { home: 'nav-home', forecast: 'nav-forecast', calendar: 'nav-cal', climate: 'nav-climate', lights: 'nav-lights',
+  var NAV = { home: 'nav-home', prayer: 'nav-prayer', quran: 'nav-quran', cameras: 'nav-cams', forecast: 'nav-forecast', calendar: 'nav-cal', climate: 'nav-climate', lights: 'nav-lights',
     music: 'nav-music', ev: 'nav-ev', recipes: 'nav-recipes' };
 
   function each(hook, a, b) {
@@ -87,7 +89,7 @@ function start(cfg) {
     timeOf: timeOf, toast: toast, sendAll: sendAll, showView: showView, view: function () { return view; },
   };
   var tabs = [homeTab(ctx), todoCard(ctx), forecastTab(ctx), calendarTab(ctx), climateTab(ctx), lightsTab(ctx),
-    musicTab(ctx), evTab(ctx), recipesTab(ctx), settingsSheet(ctx)];
+    musicTab(ctx), evTab(ctx), recipesTab(ctx), settingsSheet(ctx), prayerTab(ctx), camerasTab(ctx), nightTab(ctx), quickCard(ctx), ayahCard(ctx), miniClimate(ctx), holidayCard(ctx), athanCard(ctx), quranTab(ctx), doorbellCard(ctx)];
 
   $('scrim').onclick = function () { each('closeSheet'); };
   document.addEventListener('touchstart', function () { lastTouch = Date.now(); }, { passive: true });
@@ -113,11 +115,21 @@ function start(cfg) {
     if (u.kind !== 'action-failed') setText('stale', '');
   }
 
+  // frame-1: sign in through auth.js (no stored long-lived token), then open the socket.
   function connect() {
+    if (!cfg.base || typeof Auth === 'undefined') { openSocket(); return; } // a fixed token (the tests)
+    Auth.token(cfg.base, function (tok, err) {
+      if (!tok) { setText('stale', err || 'Signing in…'); setTimeout(connect, backoffDelay(attempt++)); return; }
+      cfg.token = tok;
+      openSocket();
+    });
+  }
+
+  function openSocket() {
     state = initialState();
     keepAlive = newKeepAlive();
     each('onConnecting', state);
-    ws = new WebSocket('wss://' + cfg.host + '/api/websocket');
+    ws = new WebSocket(cfg.ws || ('wss://' + cfg.host + '/api/websocket'));
     ws.onmessage = function (e) {
       var msg = JSON.parse(e.data);
       if (msg.type === 'pong') { keepAlive = keepAlivePong(keepAlive); lastOk = Date.now(); return; }
@@ -130,7 +142,8 @@ function start(cfg) {
     };
     ws.onclose = function () {
       ws = null;
-      if (state.fatal) return;
+      // An expired or revoked access token: renew it (or sign in again) and reconnect.
+      if (state.fatal) { Auth.expire(); state.fatal = null; }
       setTimeout(connect, backoffDelay(attempt++));
     };
   }
@@ -154,7 +167,7 @@ function start(cfg) {
     each('onTick', newDay);
     applyTheme();
     // Back to the home view after 3 idle minutes anywhere else.
-    if (view !== 'home' && Date.now() - lastTouch > 3 * 60000) showView('home');
+    if (view !== 'home' && view !== 'quran' && Date.now() - lastTouch > 3 * 60000) showView('home');
     if (hadTime && now.getHours() === 3 && now.getMinutes() === 0) location.reload();
     // Until network time arrives, check every 2 s so the clock appears as soon as it is right.
     setTimeout(tick, clockTrusted(now) ? msToNextMinute(new Date()) : 2000);

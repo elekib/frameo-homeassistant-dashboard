@@ -87,11 +87,13 @@ function localIso(d) {
 // The frame has no clock battery: every boot starts at 2021-05-15 02:00 until network time arrives.
 function clockTrusted(d) { return d.getFullYear() >= 2025; }
 
-function formatClock(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-var formatTime = formatClock;
+// frame-1: US 12-hour clock ("5:43"), "5:43 PM" for event times, "Tuesday, December 1".
+function hour12(d) { var h = d.getHours() % 12; return h === 0 ? 12 : h; }
+function formatClock(d) { return hour12(d) + ':' + pad(d.getMinutes()); }
+function formatTime(d) { return hour12(d) + ':' + pad(d.getMinutes()) + (d.getHours() < 12 ? ' AM' : ' PM'); }
 
 function formatDate(d) {
-  return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
 }
 
 function shortDate(d) {
@@ -227,7 +229,7 @@ function handleMessage(state, msg, cfg) {
     state.subId = state.nextId++;
     var ids = [cfg.weather, 'sun.sun'].concat(cfg.climate || [], (cfg.lights || []).map(function (l) { return l.id; }),
       cfg.todo ? [cfg.todo] : [], evIds(cfg.ev), (cfg.music && cfg.music.speakers || []).map(function (m) { return m.id; }),
-      cfg.recipes && cfg.recipes.favorites ? [cfg.recipes.favorites] : []);
+      cfg.recipes && cfg.recipes.favorites ? [cfg.recipes.favorites] : [], cfg.extraIds || []);
     send.push({ id: state.subId, type: 'subscribe_entities', entity_ids: ids });
     send.push(call(state, 'calendar', cfg));
     send.push(call(state, 'forecast', cfg));

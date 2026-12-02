@@ -23,9 +23,10 @@
     --bg: #0b1120; --hill1: #16223a; --hill2: #1a2b2e; --orb: #d9d1b6;
     --primary: #ffc4ae; --on-primary: #4a1d05; --primary-container: #ffd6bf; --on-primary-container: #4a1d05;
     --secondary-container: #e6dcff; --on-secondary-container: #24124a; --violet: #e6dcff;
-    --surface: #17130b; --surface-container-low: #26231f; --surface-container: #2e2a24;
-    --surface-container-high: #34302a; --surface-container-highest: #3f3a32;
-    --on-surface: #f1e9df; --on-surface-variant: #b5a898; --outline: #7d7366; --outline-variant: #3a342d;
+    /* frame-1: night cards in a muted deep slate, a step lighter than the sky */
+    --surface: #17130b; --surface-container-low: #20252f; --surface-container: #262c38;
+    --surface-container-high: #2e3542; --surface-container-highest: #38404f;
+    --on-surface: #f1e9df; --on-surface-variant: #b4b9c4; --outline: #7c8494; --outline-variant: #343b48;
     --peach: #3a2c27; --btn: #ffc4ae; --on-btn: #4a1d05; --mint: #c9ecd4; --on-mint: #0f2e1a; --mint-ink: #7fcf97;
     --sky: #cfe2ff; --on-sky: #0e2547; --sky-ink: #2c5aa0; --disabled: #6b6257; --error: #ffb4ab;
     --pressed: #3f3a32; --ct-thumb: #f1e9df;
@@ -83,7 +84,8 @@
   .view { position: absolute; left: 108px; top: 0; right: 0; bottom: 0; }
 
   /* home */
-  #clockcard { position: absolute; left: 0; top: 24px; padding: 16px 28px 18px; border-radius: 32px; background: var(--surface-container-low); }
+  #clockcard { position: absolute; left: 4px; top: 20px; padding: 8px 8px 8px 4px; }
+  #clockcard #date { font-size: 22px; font-weight: 500; }
   #clock { font-size: 112px; line-height: 0.95; font-weight: 300; letter-spacing: -4px; color: var(--primary); }
   #datebar { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
   #date { font-size: 18px; }
@@ -118,7 +120,7 @@
   .todo-title { flex: 1; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .todo-due { font-size: 14px; color: var(--on-surface-variant); flex-shrink: 0; }
   .todo-due.overdue { color: var(--error); }
-  #todo-add { position: absolute; right: 404px; bottom: 24px; height: 72px; padding: 0 24px 0 20px; border-radius: 22px;
+  #todo-add { flex-shrink: 0; width: 100%; justify-content: center; height: 60px; margin-top: 12px; border-radius: 20px;
     background: var(--btn); color: var(--on-btn); font-size: 17px; font-weight: 600; gap: 10px; }
   #todo-add:active { background: var(--primary-container); }
   /* music card: bottom left, clear of the Add to-do button (x 590-768) */
@@ -183,7 +185,7 @@
   #fc-days-head { display: flex; align-items: center; justify-content: space-between; }
   #fc-days-head .big-title { font-size: 26px; }
   #fc-list { flex: 1; min-height: 0; display: flex; gap: 12px; margin-top: 16px; }
-  .day { flex: 1; min-width: 0; border-radius: 24px; background: var(--surface-container); padding: 16px 18px; display: flex; flex-direction: column; }
+  #fc-list .day { flex: 1; min-width: 0; border-radius: 24px; background: var(--surface-container); padding: 16px 18px; display: flex; flex-direction: column; }
   .day.today { background: #fdf0c4; color: #2b2420; }
   .day.today .sub, .day.today .day-lo { color: #6b5e52; }
   .day.today .day-bar { background: #ece2d6; }
@@ -205,7 +207,7 @@
   .day.today .wind { color: #6b5e52; }
 
   /* calendar */
-  #cal-main { position: absolute; left: 0; top: 24px; bottom: 24px; right: 392px; width: auto; border-radius: 32px;
+  #cal-main { position: absolute; left: 0; top: 24px; bottom: 24px; right: 404px; width: auto; border-radius: 32px;
     background: var(--surface-container-low); padding: 18px 20px; display: flex; flex-direction: column; }
   #cal-head { display: flex; align-items: center; gap: 6px; }
   #cal-title { font-size: 32px; font-weight: 500; flex: 1; padding-left: 6px; }
@@ -231,7 +233,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .evc.c1 { background: #fde9a8; } .evc.c2 { background: #cfe2ff; } .evc.c3 { background: #c9ecd4; } .evc.c4 { background: #e6dcff; }
   .more { font-size: 12px; font-weight: 500; color: var(--on-surface-variant); padding-left: 4px; }
-  #cal-side { position: absolute; right: 0; top: 0; bottom: 0; width: 392px; border-radius: 28px 0 0 28px; background: var(--surface-container-low);
+  #cal-side { position: absolute; right: 24px; top: 24px; bottom: 24px; width: 364px; border-radius: 32px; background: var(--surface-container-low);
     padding: 28px 28px 24px 30px; display: flex; flex-direction: column; }
   .side-label { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: var(--on-surface-variant); }
   .side-label.today { color: var(--primary); }
@@ -510,6 +512,155 @@
   #toast { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 14px 24px; border-radius: 16px;
     background: var(--on-surface); color: var(--surface-container-low); font-size: 16px; z-index: 5; }
   #stale { position: absolute; left: 108px; bottom: 6px; font-size: 14px; color: var(--error); z-index: 5; }
+
+  /* frame-1: prayer times and cameras */
+  #pr-home { position: absolute; left: 0; bottom: 24px; width: 548px; padding: 18px 22px; border-radius: 32px; background: var(--surface-container-low); }
+  #pr-home-next { font-size: 30px; font-weight: 500; display: flex; align-items: baseline; gap: 10px; }
+  #pr-home-next .pr-name { color: var(--primary); }
+  #pr-home-next .pr-in { margin-left: auto; font-size: 16px; font-weight: 500; color: var(--on-surface-variant); }
+  #pr-home-row { display: flex; gap: 6px; margin-top: 12px; }
+  .pr-cell { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 2px; border-radius: 16px; background: var(--surface-container-high); }
+  .pr-cell.on { background: var(--primary-container); color: var(--on-primary-container); }
+  .pr-cn { font-size: 13px; font-weight: 600; }
+  .pr-ct { font-size: 15px; margin-top: 2px; }
+  #pr-big { position: absolute; left: 0; top: 24px; bottom: 24px; width: 520px; padding: 32px; border-radius: 32px; background: var(--surface-container-low);
+    display: flex; flex-direction: column; }
+  #pr-big-name { font-size: 64px; font-weight: 400; color: var(--primary); margin-top: 12px; }
+  #pr-big-time { font-size: 40px; margin-top: 4px; }
+  #pr-big-in { font-size: 20px; color: var(--on-surface-variant); margin-top: 8px; }
+  #pr-athan { display: flex; gap: 12px; margin-top: 12px; }
+  .pr-sw { flex: 1; height: 72px; padding: 0 20px; border-radius: 24px; background: var(--surface-container-high); display: flex; flex-direction: column; justify-content: center; }
+  .pr-sw.on { background: var(--mint); color: var(--on-mint); }
+  .pr-sw-n { font-size: 18px; font-weight: 600; }
+  .pr-sw-s { font-size: 14px; }
+  #pr-times { position: absolute; left: 544px; top: 24px; bottom: 24px; right: 24px; padding: 28px 32px; border-radius: 32px; background: var(--surface-container-low); }
+  #pr-list { margin-top: 12px; }
+  .pr-row { display: flex; justify-content: space-between; align-items: center; height: 82px; padding: 0 20px; border-bottom: 1px solid var(--outline-variant); font-size: 28px; }
+  .pr-row.minor { font-size: 22px; color: var(--on-surface-variant); }
+  .pr-row.on { background: var(--primary-container); color: var(--on-primary-container); border-radius: 20px; border-bottom-color: transparent; font-weight: 600; }
+  #cam-grid { position: absolute; left: 0; top: 24px; right: 24px; bottom: 24px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; }
+  .cam { position: relative; border-radius: 24px; overflow: hidden; background: var(--surface-container-highest); }
+  .cam img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam-n { position: absolute; left: 14px; bottom: 12px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(0,0,0,.55); color: #fff;
+    font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; }
+  #quick { position: absolute; left: 0; top: 262px; width: 548px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .q { min-width: 0; height: 68px; border-radius: 22px; background: var(--surface-container-low); padding: 0 14px; display: flex; align-items: center; gap: 12px; }
+  .q-txt { min-width: 0; display: flex; flex-direction: column; }
+  .q-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px; }
+  .q-ic { width: 42px; height: 42px; border-radius: 21px; background: var(--surface-container-highest); display: flex; align-items: center; justify-content: center; }
+  .q-n { font-size: 18px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-ic { flex-shrink: 0; }
+  .q-s { font-size: 14px; font-weight: 600; color: var(--on-surface-variant); }
+  .q.on { background: var(--btn); color: var(--on-btn); }
+  .q.on .q-ic { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .q.on .q-s { color: var(--on-btn); }
+  .q.warn { background: var(--primary-container); color: var(--on-primary-container); }
+  .q.warn .q-s { color: var(--on-primary-container); }
+  #ayah { position: absolute; left: 0; top: 428px; width: 760px; max-height: 200px; overflow: hidden; padding: 4px 8px; }
+  #ayah-ar { font-size: 26px; line-height: 1.6; color: var(--on-surface); font-family: "Noto Naskh Arabic", "Droid Arabic Naskh", serif; }
+  #ayah-en { font-size: 17px; line-height: 1.4; color: var(--on-surface); margin-top: 6px; font-style: italic; }
+  #ayah.long #ayah-ar { font-size: 20px; line-height: 1.5; }
+  #ayah.long #ayah-en { font-size: 14px; }
+  #ayah { max-height: 180px; }
+  #ayah-ref { font-size: 14px; font-weight: 600; color: var(--primary); margin-top: 6px; }
+  #mini-cl { flex-shrink: 0; margin-top: 12px; padding: 14px 14px 14px 18px; border-radius: 22px; background: var(--surface-container-high);
+    display: flex; align-items: center; gap: 10px; }
+  #mini-cl:empty { display: none; }
+  .mc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .mc-n { font-size: 15px; color: var(--on-surface-variant); }
+  .mc-v { font-size: 26px; font-weight: 500; }
+  .mc-v small { font-size: 16px; color: var(--on-surface-variant); font-weight: 400; }
+  .mc-b { width: 52px; height: 52px; border-radius: 26px; background: var(--secondary-container); color: var(--on-secondary-container);
+    display: flex; align-items: center; justify-content: center; }
+  .mc-b:disabled { opacity: .35; }
+  #clock { text-align: left; margin-left: -16px; }
+  #hijri { font-size: 16px; color: var(--on-surface-variant); margin-top: 6px; padding-left: 2px; }
+  #hol { position: absolute; left: 564px; bottom: 24px; width: 204px; height: 143px; padding: 16px 18px; border-radius: 32px; background: var(--surface-container-low); overflow: hidden; }
+  .hol-ev { margin-top: 8px; }
+  .hol-n { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hol-d { display: block; font-size: 13px; color: var(--on-surface-variant); }
+  /* frame-1: weather strip at the top of the Today panel */
+  #wchip { position: static; width: 100%; height: auto; margin-top: 14px; padding: 12px 16px 12px 12px; border-radius: 22px; background: var(--surface-container-high);
+    color: var(--on-surface); display: flex; align-items: center; gap: 14px; }
+  #wchip:active { background: var(--pressed); }
+  #wchip-icon { display: flex; flex-shrink: 0; width: 56px; height: 56px; border-radius: 28px; background: var(--sky); color: var(--sky-ink); align-items: center; justify-content: center; }
+  #wchip-icon svg { width: 38px; height: 38px; }
+  #wchip-body { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  #wchip-temp { font-size: 40px; font-weight: 300; line-height: 1; color: var(--on-surface); }
+  #wchip-text { font-size: 16px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* frame-1: athan slide */
+  #athan-slide { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 20; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(11,17,32,.82) 0%, rgba(20,29,54,.9) 100%); }
+  html.day #athan-slide { background: linear-gradient(180deg, rgba(220,233,226,.9) 0%, rgba(170,205,184,.94) 100%); }
+  #as-card { width: 760px; padding: 48px 56px; border-radius: 40px; background: var(--surface-container-low); text-align: center; }
+  #as-card .eyebrow { letter-spacing: 4px; color: var(--primary); }
+  #as-name { font-size: 112px; font-weight: 300; line-height: 1.05; color: var(--primary); margin-top: 8px; }
+  #as-time { font-size: 40px; margin-top: 6px; }
+  #as-hijri { font-size: 20px; color: var(--on-surface-variant); margin-top: 8px; }
+  #as-ayah { font-size: 18px; font-style: italic; color: var(--on-surface); margin-top: 28px; line-height: 1.4; }
+  #as-tap { font-size: 14px; color: var(--on-surface-variant); margin-top: 24px; }
+  /* frame-1: Quran tab */
+  #qr-side { position: absolute; left: 0; top: 24px; bottom: 24px; width: 400px; padding: 22px 14px 14px 22px; border-radius: 32px;
+    background: var(--surface-container-low); display: flex; flex-direction: column; }
+  #qr-list { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; padding-right: 6px; }
+  .qr-s { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 18px; }
+  .qr-s.on { background: var(--primary-container); color: var(--on-primary-container); }
+  .qr-num { width: 36px; height: 36px; border-radius: 18px; background: var(--surface-container-high); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; flex-shrink: 0; }
+  .qr-en { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .qr-en b { font-size: 17px; font-weight: 600; }
+  .qr-en small { font-size: 13px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qr-s.on .qr-en small { color: var(--on-primary-container); }
+  .qr-ar { font-size: 22px; font-family: "Noto Naskh Arabic", "Droid Arabic Naskh", serif; }
+  #qr-main { position: absolute; left: 416px; top: 24px; bottom: 24px; right: 24px; padding: 28px 32px; border-radius: 32px;
+    background: var(--surface-container-low); display: flex; flex-direction: column; }
+  #qr-title { font-size: 34px; font-weight: 500; color: var(--primary); }
+  #qr-sub { font-size: 18px; color: var(--on-surface-variant); margin-top: 2px; }
+  #qr-now { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+  #qr-ayah-ar { font-size: 36px; line-height: 1.8; font-family: "Noto Naskh Arabic", "Droid Arabic Naskh", serif; }
+  #qr-ayah-en { font-size: 20px; line-height: 1.45; font-style: italic; margin-top: 14px; color: var(--on-surface); }
+  #qr-now.long #qr-ayah-ar { font-size: 26px; }
+  #qr-now.long #qr-ayah-en { font-size: 16px; }
+  #qr-bar { height: 6px; border-radius: 3px; background: var(--surface-container-highest); overflow: hidden; margin-top: 12px; }
+  #qr-fill { display: block; height: 100%; width: 0; background: var(--primary); }
+  #qr-ctl { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  #qr-pos { font-size: 16px; color: var(--on-surface-variant); }
+  #qr-ctl .mu-btn { width: 60px; height: 60px; border-radius: 30px; display: flex; align-items: center; justify-content: center; background: var(--surface-container-high); color: var(--on-surface); }
+  #qr-ctl #qr-play { width: 88px; background: var(--violet); color: #fff; }
+  html.night #qr-ctl #qr-play { color: #24124a; }
+  #qr-rec { margin-top: 8px; }
+  #qr-rec .seg { flex: 1; }
+  #qr-main { position: absolute; }
+  #qr-lang { position: absolute; right: 28px; top: 24px; }
+  #qr-lang .seg { padding: 0 16px; }
+  #qr-title, #qr-sub { padding-right: 300px; }
+  #qr-ayah-ur { font-size: 24px; line-height: 1.8; margin-top: 12px; color: var(--on-surface); font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Droid Arabic Naskh", serif; }
+  #qr-ayah-ur:empty, #qr-ayah-en:empty { display: none; }
+  #qr-now.both #qr-ayah-ar { font-size: 28px; }
+  #qr-now.both #qr-ayah-en { font-size: 16px; }
+  #qr-now.both #qr-ayah-ur { font-size: 20px; }
+  #qr-opts { margin-top: 16px; display: flex; align-items: center; gap: 16px; }
+  #qr-spoken { flex: 1; }
+  #qr-spoken .seg { flex: 1; }
+  /* frame-1: doorbell popup and chime switch */
+  #cam-chime { position: absolute; right: 24px; top: 24px; z-index: 1; height: 48px; }
+  #cam-chime.on { background: var(--mint); color: var(--on-mint); }
+  #cam-grid { top: 88px; }
+  #door-pop { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 21; background: #000; }
+  #door-img { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; object-fit: contain; }
+  #door-bar { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 72px; border-radius: 36px; padding: 0 28px; display: flex; align-items: center; gap: 18px;
+    background: rgba(32,37,47,.85); color: #f1e9df; }
+  #door-bar .eyebrow { color: #ffc4ae; letter-spacing: 3px; }
+  #door-title { font-size: 26px; font-weight: 500; }
+  #door-time { font-size: 20px; color: #b4b9c4; }
+  #door-tap { margin-left: auto; font-size: 15px; color: #b4b9c4; }
+  #cam-full { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 19; background: #000; }
+  #cam-full-img { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; object-fit: contain; }
+  #cam-full-bar { position: absolute; left: 24px; bottom: 24px; height: 56px; border-radius: 28px; padding: 0 24px; display: flex; align-items: center; gap: 18px;
+    background: rgba(32,37,47,.85); color: #f1e9df; }
+  #cam-full-live { font-size: 15px; font-weight: 700; color: #ff6b6b; letter-spacing: .06em; }
+  #cam-full-n { font-size: 22px; font-weight: 600; }
+  #cam-full-tap { font-size: 15px; color: #b4b9c4; }
 </style>
 </head>
 <body>
@@ -537,6 +688,12 @@
     <button id="nav-home" class="rail-btn on" aria-label="Home">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5M10 20v-6h4v6"></path></svg>
     </button>
+    <button id="nav-prayer" class="rail-btn" aria-label="Prayer times">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2M7 11a5 5 0 0 1 10 0v9H7zM4 20V12M20 20V12M3 20h18M10.5 20v-3a1.5 1.5 0 0 1 3 0v3"></path></svg>
+    </button>
+    <button id="nav-quran" class="rail-btn" aria-label="Quran">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"></path></svg>
+    </button>
     <button id="nav-forecast" class="rail-btn" aria-label="Forecast">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5v1.2M3.6 8.6h1.2M5 5.1l.9.9M12.1 5.1l-.9.9M5.6 10.9A3.6 3.6 0 0 1 11.7 7.4M9 20h8.5a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.4 13.6 3.2 3.2 0 0 0 9 20z"></path></svg>
     </button>
@@ -548,6 +705,9 @@
     </button>
     <button id="nav-lights" class="rail-btn" aria-label="Lights">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"></path></svg>
+    </button>
+    <button id="nav-cams" class="rail-btn" aria-label="Cameras">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 6.3l13.3 3.6a1 1 0 0 1 .7 1.2l-1 3.8a1 1 0 0 1-1.2.7L1.7 12a1 1 0 0 1-.7-1.2l1-3.8a1 1 0 0 1 1.2-.7z"></path><path d="M17.6 11.5l3.4-1v5l-4.6-1.3"></path><path d="M7 14.2V20M3 20h4"></path><circle cx="6.2" cy="9.6" r=".6" fill="currentColor"></circle></svg>
     </button>
     <button id="nav-music" class="rail-btn" aria-label="Music">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>
@@ -568,10 +728,8 @@
       <div id="clock">--:--</div>
       <div id="datebar">
         <span id="date"></span>
-        <button id="wchip" aria-label="Open forecast"><span id="wchip-icon"></span><span id="wchip-text"></span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-        </button>
       </div>
+      <div id="hijri"></div>
     </section>
     <section id="right" aria-label="Today">
       <div id="right-head">
@@ -580,15 +738,28 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
         </button>
       </div>
+      <button id="wchip" aria-label="Open forecast"><span id="wchip-icon"></span><span id="wchip-body"><span id="wchip-temp"></span><span id="wchip-text"></span></span></button>
       <div id="agenda"></div>
       <div id="bins"></div>
       <div id="todo-box">
         <div id="todo-head"><div class="title-m">To do</div><span id="todo-count"></span></div>
         <div id="todo-list"></div>
       </div>
-    </section>
-    <button id="todo-add" class="tonal">
+  <div id="mini-cl"></div>
+  <button id="todo-add" class="tonal">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"></path></svg>Add to-do</button>
+    </section>
+    <section id="quick" aria-label="Shortcuts"></section>
+    <section id="ayah" aria-label="Quran ayah">
+      <div id="ayah-ar" dir="rtl" lang="ar"></div>
+      <div id="ayah-en"></div>
+      <div id="ayah-ref"></div>
+    </section>
+    <section id="hol" aria-label="Coming up"></section>
+    <section id="pr-home" aria-label="Next prayer">
+      <div id="pr-home-next"></div>
+      <div id="pr-home-row"></div>
+    </section>
     <section id="mc-box" aria-label="Music">
       <button id="mc-open">
         <span id="mc-art"></span>
@@ -640,7 +811,7 @@
           <button id="mode-week" class="seg"><span class="chk"></span>Week</button>
         </div>
       </div>
-      <div id="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+      <div id="dow"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
       <div id="cal-grid" class="month rows5"></div>
     </section>
     <aside id="cal-side" aria-label="Selected day">
@@ -649,6 +820,53 @@
       <div id="side-bin"></div>
       <div id="side-events"></div>
     </aside>
+  </div>
+
+  <div id="view-prayer" class="view" style="display:none">
+    <section id="pr-big">
+      <span class="eyebrow">NEXT PRAYER</span>
+      <div id="pr-big-name"></div>
+      <div id="pr-big-time"></div>
+      <div id="pr-big-in"></div>
+      <span class="eyebrow" style="margin-top:auto">ATHAN ON ALEXA</span>
+      <div id="pr-athan"></div>
+    </section>
+    <section id="pr-times" aria-label="Today's prayer times">
+      <div class="big-title">Today</div>
+      <div id="pr-list"></div>
+    </section>
+  </div>
+
+  <div id="view-quran" class="view" style="display:none">
+    <section id="qr-side" aria-label="Surahs">
+      <div class="big-title">Quran</div>
+      <div id="qr-list"></div>
+    </section>
+    <section id="qr-main" aria-label="Player">
+      <div id="qr-lang" class="segs"></div>
+      <div id="qr-title"></div>
+      <div id="qr-sub"></div>
+      <div id="qr-now"><div id="qr-ayah-ar" dir="rtl" lang="ar"></div><div id="qr-ayah-en"></div><div id="qr-ayah-ur" dir="rtl" lang="ur"></div></div>
+      <div id="qr-bar"><span id="qr-fill"></span></div>
+      <div id="qr-ctl">
+        <span id="qr-pos"></span>
+        <span style="flex:1"></span>
+        <button id="qr-prev" class="mu-btn" aria-label="Previous ayah"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6l-9 6 9 6z"></path><rect x="5.5" y="6" width="2.5" height="12" rx="1"></rect></svg></button>
+        <button id="qr-play" class="mu-btn" aria-label="Play or pause"></button>
+        <button id="qr-next" class="mu-btn" aria-label="Next ayah"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l9 6-9 6z"></path><rect x="16" y="6" width="2.5" height="12" rx="1"></rect></svg></button>
+      </div>
+      <div id="qr-opts">
+        <span class="eyebrow">SPOKEN TRANSLATION</span>
+        <div id="qr-spoken" class="segs"></div>
+      </div>
+      <span class="eyebrow" style="margin-top:14px">RECITER</span>
+      <div id="qr-rec" class="segs"></div>
+    </section>
+  </div>
+
+  <div id="view-cams" class="view" style="display:none">
+    <button id="cam-chime" class="tonal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg><span id="cam-chime-t">Doorbell chime on frame</span></button>
+    <div id="cam-grid"></div>
   </div>
 
   <div id="view-climate" class="view" style="display:none">
@@ -754,6 +972,24 @@
     <section id="ev-sw" aria-label="Switches"></section>
   </div>
 </div>
+<div id="cam-full" style="display:none" role="dialog" aria-label="Camera">
+  <img id="cam-full-img" alt="">
+  <div id="cam-full-bar"><span id="cam-full-live" style="display:none">● LIVE</span><span id="cam-full-n"></span><span id="cam-full-tap">Tap to go back</span></div>
+</div>
+<div id="door-pop" style="display:none" role="dialog" aria-label="Doorbell">
+  <img id="door-img" alt="">
+  <div id="door-bar"><span class="eyebrow">FRONT DOOR</span><span id="door-title">Someone's at the door</span><span id="door-time"></span><span id="door-tap">Tap to close</span></div>
+</div>
+<div id="athan-slide" style="display:none" role="dialog" aria-label="Athan">
+  <div id="as-card">
+    <span class="eyebrow">ATHAN</span>
+    <div id="as-name"></div>
+    <div id="as-time"></div>
+    <div id="as-hijri"></div>
+    <div id="as-ayah">Indeed, prayer has been decreed upon the believers a decree of specified times. · An-Nisa 4:103</div>
+    <div id="as-tap">Tap anywhere to stop</div>
+  </div>
+</div>
 <div id="stale"></div>
 <div id="toast" style="display:none"></div>
 <div id="scrim" style="display:none"></div>
@@ -781,6 +1017,7 @@
   <div class="sheet-foot"><button id="sheet-done" class="tonal">Done</button></div>
 </div>
 <script src="config.js"></script>
+<script src="auth.js"></script>
 <script src="common.js"></script>
 <script src="home.js"></script>
 <script src="todo.js"></script>
@@ -792,6 +1029,15 @@
 <script src="ev.js"></script>
 <script src="recipes.js"></script>
 <script src="settings.js"></script>
+<script src="prayer.js"></script>
+<script src="cameras.js"></script>
+<script src="night.js"></script>
+<script src="quick.js"></script>
+<script src="ayah.js"></script>
+<script src="holiday.js"></script>
+<script src="athan.js"></script>
+<script src="quran.js"></script>
+<script src="doorbell.js"></script>
 <script src="app.js"></script>
 <script>start(window.CONFIG);</script>
 </body>

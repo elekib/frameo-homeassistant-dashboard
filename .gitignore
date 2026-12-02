@@ -5,3 +5,5 @@ kiosk/build/
 node_modules/
 homeassistant/backup/
 .claude/
+# Personal frame configuration (copy page/config.example.js)
+page/config.js

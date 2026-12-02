@@ -33,12 +33,12 @@ function weatherDetails(w, today) {
   return [
     { label: 'Feels like', value: feels == null ? '—' : Math.round(feels) + '°', unit: '', note: feels == null || a.temperature == null ? '' :
       Math.round(feels) === Math.round(a.temperature) ? 'Same as the air' : (feels < a.temperature ? 'Colder than the air' : 'Warmer than the air'), tone: 'peach' },
-    { label: 'Wind', value: n(wind), unit: 'km/h', note: a.wind_bearing != null ? 'From ' + compass(a.wind_bearing) : '', tone: 'mint' },
-    { label: 'Gusts', value: n(gust), unit: 'km/h', note: '', tone: 'mint' },
+    { label: 'Wind', value: n(wind), unit: a.wind_speed_unit || 'km/h', note: a.wind_bearing != null ? 'From ' + compass(a.wind_bearing) : '', tone: 'mint' },
+    { label: 'Gusts', value: n(gust), unit: a.wind_speed_unit || 'km/h', note: '', tone: 'mint' },
     { label: 'Humidity', value: n(hum), unit: '%', note: hum == null ? '' : hum >= 85 ? 'Damp' : hum <= 40 ? 'Dry' : 'Comfortable', tone: 'sky' },
     { label: 'Rain today', value: rain == null ? '—' : String(rain), unit: '%',
-      note: today && today.mm != null ? today.mm + ' mm expected' : '', tone: 'sky' },
-    { label: 'Pressure', value: n(a.pressure), unit: 'hPa', note: '', tone: 'lav' },
+      note: today && today.mm != null ? today.mm + ' ' + (a.precipitation_unit || 'mm') + ' expected' : '', tone: 'sky' },
+    { label: 'Pressure', value: n(a.pressure), unit: a.pressure_unit || 'hPa', note: '', tone: 'lav' },
   ];
 }
 
@@ -69,8 +69,10 @@ function forecastTab(ctx) {
     if (!w) return;
     var today = todayRow();
     var t = w.a.temperature != null ? Math.round(w.a.temperature) + '°' : '';
-    setHTML('wchip-icon', weatherIcon(w.s, 22));
-    setText('wchip-text', t + (today ? ' · ' + Math.round(today.temp) + '°/' + Math.round(today.low) + '°' : ''));
+    // frame-1: a weather block beside the clock: big icon and temperature, condition and today's high/low.
+    setHTML('wchip-icon', weatherIcon(w.s, 56));
+    setText('wchip-temp', t);
+    setText('wchip-text', conditionLabel(w.s) + (today ? ' · H ' + Math.round(today.temp) + '° L ' + Math.round(today.low) + '°' : ''));
     renderForecastView();
   }
 
@@ -112,7 +114,7 @@ function forecastTab(ctx) {
         Math.round(d.temp) + '°</span><span class="day-lo">' + (d.low != null ? Math.round(d.low) + '°' : '') +
         '</span></div><div class="day-bar"><i style="left:' + left + '%;width:' + Math.min(width, 100 - left) + '%"></i></div>' +
         '<div class="day-foot"><span class="rainchip' + (wet ? ' wet' : '') + '">' + (d.rain != null ? d.rain + '%' : '—') +
-        (d.mm != null ? ' · ' + d.mm + ' mm' : '') + '</span>' +
+        (d.mm != null ? ' · ' + d.mm + ' ' + (((ctx.store[cfg.weather] || {}).a || {}).precipitation_unit || 'mm') : '') + '</span>' +
         (d.bearing != null ? '<span class="wind">' + WIND_ARROW.replace(/DEG/g, Math.round(d.bearing)) + compass(d.bearing) + '</span>' : '') +
         '</div></div>';
     }).join(''));

@@ -35,10 +35,10 @@ function chipOrder(list) {
   return list.filter(function (e) { return !multi(e); }).concat(list.filter(multi));
 }
 
-// Month grid in whole Monday-first weeks: 28, 35 or 42 dates.
+// Month grid in whole Sunday-first weeks (frame-1): 28, 35 or 42 dates.
 function monthGrid(year, month) {
   var first = new Date(year, month, 1);
-  var lead = (first.getDay() + 6) % 7;
+  var lead = first.getDay(); // frame-1: weeks start on Sunday
   var days = new Date(year, month + 1, 0).getDate();
   var count = Math.ceil((lead + days) / 7) * 7;
   var out = [];
@@ -47,9 +47,9 @@ function monthGrid(year, month) {
 }
 
 function weekDays(d) {
-  var monday = addDays(startOfDay(d), -((d.getDay() + 6) % 7));
+  var sunday = addDays(startOfDay(d), -d.getDay()); // frame-1: weeks start on Sunday
   var out = [];
-  for (var i = 0; i < 7; i++) out.push(addDays(monday, i));
+  for (var i = 0; i < 7; i++) out.push(addDays(sunday, i));
   return out;
 }
 
@@ -127,8 +127,8 @@ function calendarTab(ctx) {
     var label = diff === 0 ? 'TODAY' : diff === 1 ? 'TOMORROW' : DAYS[selected.getDay()].toUpperCase();
     setText('side-label', label);
     $('side-label').className = 'side-label' + (diff === 0 ? ' today' : '');
-    setText('side-date', (diff === 0 || diff === 1 ? DAYS[selected.getDay()] + ' ' : '') +
-      selected.getDate() + ' ' + MONTHS[selected.getMonth()]);
+    setText('side-date', (diff === 0 || diff === 1 ? DAYS[selected.getDay()] + ', ' : '') +
+      MONTHS[selected.getMonth()] + ' ' + selected.getDate());
     var evs = eventsOnDay(list, selected);
     var bin = binChip(evs);
     setHTML('side-bin', bin ? '<span class="chip"><span class="dot" style="background:' + bin.color +
