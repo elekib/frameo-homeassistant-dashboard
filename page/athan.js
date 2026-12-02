@@ -78,6 +78,7 @@ function athanCard(ctx) {
   function start(kind) {
     stop();
     if (window.QuranPlayer) window.QuranPlayer.pause();
+    if (window.NaatPlayer) window.NaatPlayer.pause();
     if (kind === 'fajr') {
       // No slide for Fajr; a touch anywhere stops it.
       var tapStop = function () { document.removeEventListener('touchstart', tapStop); stop(); };

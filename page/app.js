@@ -63,9 +63,9 @@ function start(cfg) {
     toastTimer = setTimeout(function () { $('toast').style.display = 'none'; }, 4000);
   }
 
-  var VIEWS = { home: 'view-home', prayer: 'view-prayer', quran: 'view-quran', cameras: 'view-cams', forecast: 'view-forecast', calendar: 'view-cal', climate: 'view-climate', lights: 'view-lights',
+  var VIEWS = { home: 'view-home', prayer: 'view-prayer', quran: 'view-quran', naat: 'view-naat', cameras: 'view-cams', forecast: 'view-forecast', calendar: 'view-cal', climate: 'view-climate', lights: 'view-lights',
     music: 'view-music', ev: 'view-ev', recipes: 'view-recipes' };
-  var NAV = { home: 'nav-home', prayer: 'nav-prayer', quran: 'nav-quran', cameras: 'nav-cams', forecast: 'nav-forecast', calendar: 'nav-cal', climate: 'nav-climate', lights: 'nav-lights',
+  var NAV = { home: 'nav-home', prayer: 'nav-prayer', quran: 'nav-quran', naat: 'nav-naat', cameras: 'nav-cams', forecast: 'nav-forecast', calendar: 'nav-cal', climate: 'nav-climate', lights: 'nav-lights',
     music: 'nav-music', ev: 'nav-ev', recipes: 'nav-recipes' };
 
   function each(hook, a, b) {
@@ -89,7 +89,7 @@ function start(cfg) {
     timeOf: timeOf, toast: toast, sendAll: sendAll, showView: showView, view: function () { return view; },
   };
   var tabs = [homeTab(ctx), todoCard(ctx), forecastTab(ctx), calendarTab(ctx), climateTab(ctx), lightsTab(ctx),
-    musicTab(ctx), evTab(ctx), recipesTab(ctx), settingsSheet(ctx), prayerTab(ctx), camerasTab(ctx), nightTab(ctx), quickCard(ctx), ayahCard(ctx), miniClimate(ctx), holidayCard(ctx), athanCard(ctx), quranTab(ctx), doorbellCard(ctx), volumeSheet(ctx), screensaver(ctx)];
+    musicTab(ctx), evTab(ctx), recipesTab(ctx), settingsSheet(ctx), prayerTab(ctx), camerasTab(ctx), nightTab(ctx), quickCard(ctx), ayahCard(ctx), miniClimate(ctx), holidayCard(ctx), athanCard(ctx), quranTab(ctx), naatTab(ctx), doorbellCard(ctx), volumeSheet(ctx), screensaver(ctx)];
 
   $('scrim').onclick = function () { each('closeSheet'); };
   document.addEventListener('touchstart', function () { lastTouch = Date.now(); }, { passive: true });
@@ -167,7 +167,7 @@ function start(cfg) {
     each('onTick', newDay);
     applyTheme();
     // Back to the home view after 3 idle minutes anywhere else.
-    if (view !== 'home' && view !== 'quran' && Date.now() - lastTouch > 3 * 60000) showView('home');
+    if (view !== 'home' && view !== 'quran' && view !== 'naat' && Date.now() - lastTouch > 3 * 60000) showView('home');
     if (hadTime && now.getHours() === 3 && now.getMinutes() === 0) location.reload();
     // Until network time arrives, check every 2 s so the clock appears as soon as it is right.
     setTimeout(tick, clockTrusted(now) ? msToNextMinute(new Date()) : 2000);

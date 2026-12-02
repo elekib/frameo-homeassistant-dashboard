@@ -69,6 +69,8 @@
       chimeFile: 'chime.wav',
       showSeconds: 180,
     },
+    // Naat tab: a YouTube playlist (the list=PL… id of an Unlisted or Public playlist) or one video id.
+    naat: { playlist: '', video: 'EBqRqxA82gs' },
     // Daytime screensaver: after idleMinutes without a touch, dim the backlight and show mosques, shrines and
     // landscapes (saver-photos.js) with a Quranic dua or a hadith. Not during the night window.
     screensaver: { idleMinutes: 5, dimLevel: 50, photoSeconds: 40, textSeconds: 80,

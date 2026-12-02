@@ -87,6 +87,7 @@ function doorbellCard(ctx) {
 
   function open() {
     if (window.QuranPlayer) window.QuranPlayer.pause();
+    if (window.NaatPlayer) window.NaatPlayer.pause();
     if (window.Screensaver) window.Screensaver.wake();
     ctx.setText('door-time', formatTime(new Date()));
     var already = $('door-pop').style.display !== 'none';

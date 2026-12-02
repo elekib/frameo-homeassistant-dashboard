@@ -77,7 +77,7 @@
   #app { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; }
 
   /* floating navigation rail */
-  #rail { position: absolute; left: 20px; top: 50%; margin-top: -228px; width: 64px; padding: 8px 0; border-radius: 32px;
+  #rail { position: absolute; left: 20px; top: 50%; margin-top: -256px; width: 64px; padding: 8px 0; border-radius: 32px;
     background: var(--surface-container-low); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; }
   .rail-btn { width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--on-surface-variant); }
   .rail-btn.on { background: var(--secondary-container); color: var(--on-secondary-container); }
@@ -148,8 +148,9 @@
   .vol-bubble { position: absolute; left: 24px; top: 24px; width: 56px; height: 56px; border-radius: 28px; z-index: 3;
     display: flex; align-items: center; justify-content: center; background: var(--surface-container-low); color: var(--on-surface-variant);
     box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-  #vol-sheet { position: absolute; left: 320px; top: 0; width: 640px; padding: 24px 32px 28px; border-radius: 0 0 28px 28px;
-    background: var(--surface-container-low); z-index: 4; }
+  /* volume panel: top-left corner next to its bubble, above the naat mini player */
+  #vol-sheet { position: absolute; left: 96px; top: 16px; width: 480px; padding: 20px 24px 22px; border-radius: 28px;
+    background: var(--surface-container-low); z-index: 22; box-shadow: 0 8px 28px rgba(0,0,0,.3); }
   #vol-row { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
   #vol-row .mu-btn { width: 72px; height: 72px; border-radius: 36px; font-size: 36px; background: var(--surface-container-high); color: var(--on-surface); }
   #vol-bar { flex: 1; display: flex; gap: 4px; height: 40px; align-items: flex-end; }
@@ -658,6 +659,25 @@
   #cam-chime { position: absolute; right: 24px; top: 24px; z-index: 1; height: 48px; }
   #cam-chime.on { background: var(--mint); color: var(--on-mint); }
   #cam-grid { top: 88px; }
+  /* frame-1: Naat tab and mini player */
+  #naat-head { position: absolute; left: 24px; top: 24px; }
+  #naat-side { position: absolute; left: 788px; top: 88px; right: 24px; display: flex; flex-direction: column; gap: 14px; }
+  #naat-title { font-size: 24px; font-weight: 500; line-height: 1.3; max-height: 128px; overflow: hidden; }
+  #naat-pos { font-size: 16px; color: var(--on-surface-variant); }
+  #naat-ctl { display: flex; gap: 12px; align-items: center; margin: 6px 0 4px; }
+  #naat-ctl .mu-btn { width: 64px; height: 64px; border-radius: 32px; background: var(--surface-container-high); color: var(--on-surface); }
+  #naat-ctl #naat-play { width: 96px; background: var(--violet); color: #fff; }
+  html.night #naat-ctl #naat-play { color: #24124a; }
+  #naat-side .tonal { height: 48px; align-self: flex-start; padding: 0 20px; }
+  #naat-side .tonal.on { background: var(--primary); color: var(--on-primary, #fff); }
+  #naat-note { font-size: 14px; color: var(--on-surface-variant); margin-top: 8px; }
+  #naat-wrap { position: absolute; z-index: 17; background: #000; overflow: hidden; }
+  #naat-wrap.full { left: 132px; top: 88px; width: 736px; height: 414px; border-radius: 24px; }
+  #naat-wrap.mini { left: 1052px; top: 520px; width: 200px; height: 248px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  #naat-wrap.full #naat-mini-bar { display: none; }
+  #naat-mini-bar { display: flex; height: 48px; background: #1d2230; }
+  #naat-mini-bar button { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; }
+  #naat-mini-bar svg { width: 22px; height: 22px; }
   /* frame-1: screensaver */
   #saver { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 18; background: #000; overflow: hidden; }
   .saver-img { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; background: #000 center / cover no-repeat; opacity: 0; transition: opacity 2.5s ease; }
@@ -721,6 +741,9 @@
     </button>
     <button id="nav-quran" class="rail-btn" aria-label="Quran">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"></path></svg>
+    </button>
+    <button id="nav-naat" class="rail-btn" aria-label="Naats">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="16.5" cy="16" r="2.5"></circle></svg>
     </button>
     <button id="nav-forecast" class="rail-btn" aria-label="Forecast">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5v1.2M3.6 8.6h1.2M5 5.1l.9.9M12.1 5.1l-.9.9M5.6 10.9A3.6 3.6 0 0 1 11.7 7.4M9 20h8.5a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.4 13.6 3.2 3.2 0 0 0 9 20z"></path></svg>
@@ -892,6 +915,22 @@
     </section>
   </div>
 
+  <div id="view-naat" class="view" style="display:none">
+    <div class="big-title" id="naat-head">Naats</div>
+    <section id="naat-side" aria-label="Naat player controls">
+      <span class="eyebrow">NOW PLAYING</span>
+      <div id="naat-title"></div>
+      <div id="naat-pos"></div>
+      <div id="naat-ctl">
+        <button id="naat-prev" class="mu-btn" aria-label="Previous"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6l-9 6 9 6z"></path><rect x="5.5" y="6" width="2.5" height="12" rx="1"></rect></svg></button>
+        <button id="naat-play" class="mu-btn" aria-label="Play or pause"></button>
+        <button id="naat-next" class="mu-btn" aria-label="Next"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l9 6-9 6z"></path><rect x="16" y="6" width="2.5" height="12" rx="1"></rect></svg></button>
+      </div>
+      <button id="naat-shuffle" class="tonal"><span id="naat-shuffle-t"></span></button>
+      <button id="naat-mini" class="tonal"><span id="naat-mini-t"></span></button>
+      <div id="naat-note">Plays on a loop. Add naats to the YouTube playlist and they show up here.</div>
+    </section>
+  </div>
   <div id="view-cams" class="view" style="display:none">
     <button id="cam-chime" class="tonal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"></path></svg><span id="cam-chime-t">Doorbell chime on frame</span></button>
     <div id="cam-grid"></div>
@@ -1004,6 +1043,10 @@
   <img id="cam-full-img" alt="">
   <div id="cam-full-bar"><span id="cam-full-live" style="display:none">● LIVE</span><span id="cam-full-n"></span><span id="cam-full-tap">Tap to go back</span></div>
 </div>
+<div id="naat-wrap" style="display:none">
+  <div id="naat-player"></div>
+  <div id="naat-mini-bar"><button id="naat-mini-play" aria-label="Play or pause"></button><button id="naat-mini-open" aria-label="Open the Naats tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"></path></svg></button><button id="naat-mini-close" aria-label="Stop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+</div>
 <div id="saver" style="display:none" aria-hidden="true">
   <div id="saver-img-0" class="saver-img"></div><div id="saver-img-1" class="saver-img"></div>
   <div id="saver-shade"></div>
@@ -1078,6 +1121,7 @@
 <script src="holiday.js"></script>
 <script src="athan.js"></script>
 <script src="quran.js"></script>
+<script src="naat.js"></script>
 <script src="doorbell.js"></script>
 <script src="volume.js"></script>
 <script src="saver-photos.js"></script>

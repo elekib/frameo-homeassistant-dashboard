@@ -140,9 +140,25 @@ function screensaver(ctx) {
   window.Screensaver = { wake: stop, start: start };
 
   var idleMs = S.idleSeconds ? S.idleSeconds * 1000 : (S.idleMinutes || 5) * 60000;
+  // While a naat plays, the YouTube player must stay visible: only dim the backlight, no slideshow.
+  var dimmedOnly = false;
+  function naatPlaying() { return !!(window.NaatPlayer && window.NaatPlayer.playing()); }
+  function undim() {
+    if (!dimmedOnly) return;
+    dimmedOnly = false;
+    if (bridge && !(bridge.isBacklightOff && bridge.isBacklightOff())) bridge.setBacklight((ctx.cfg.night && ctx.cfg.night.onLevel) || 205);
+  }
+  document.addEventListener('touchstart', undim, { passive: true });
+  document.addEventListener('mousedown', undim);
   setInterval(function () {
-    if (on) { if (blocked()) stop(); return; }
-    if (Date.now() - lastTouch > idleMs && !blocked()) start();
+    if (on) { if (blocked() || naatPlaying()) stop(); return; }
+    var idle = Date.now() - lastTouch > idleMs;
+    if (idle && naatPlaying()) {
+      if (!dimmedOnly && bridge && !blocked()) { bridge.setBacklight(S.dimLevel || 50); dimmedOnly = true; }
+      return;
+    }
+    if (dimmedOnly && !naatPlaying()) undim();
+    if (idle && !blocked()) start();
   }, 5000);
   return {};
 }

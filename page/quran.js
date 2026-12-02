@@ -110,6 +110,7 @@ function quranTab(ctx) {
 
   function playAt(i) {
     if (!cur) return;
+    if (window.NaatPlayer) window.NaatPlayer.pause();
     idx = Math.max(0, Math.min(i, cur.ar.length - 1));
     phase = 'ar';
     audio.src = src(idx);
