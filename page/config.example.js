@@ -69,6 +69,10 @@
       chimeFile: 'chime.wav',
       showSeconds: 180,
     },
+    // Daytime screensaver: after idleMinutes without a touch, dim the backlight and show mosques, shrines and
+    // landscapes (saver-photos.js) with a Quranic dua or a hadith. Not during the night window.
+    screensaver: { idleMinutes: 5, dimLevel: 50, photoSeconds: 40, textSeconds: 80,
+      duas: ['2:201', '3:8', '7:23', '14:40', '17:24', '20:114', '21:87', '23:118', '25:74', '28:24'] },
     // Backlight fully off from this time until 15 min before Fajr; a tap wakes it for 2 minutes.
     night: { off: 'input_datetime.frame_screen_off', fajr: P + 'fajr_prayer', onLevel: 205, wakeMinutes: 2 },
   };

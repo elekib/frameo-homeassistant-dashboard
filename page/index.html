@@ -144,6 +144,18 @@
   html.night #mc-ctl #mc-play { color: #24124a; }
   #set-sheet, #todo-sheet { position: absolute; left: 320px; top: 0; width: 640px; padding: 24px 32px 28px; border-radius: 0 0 28px 28px;
     background: var(--surface-container-low); }
+  /* frame-1: floating volume bubble above the rail */
+  .vol-bubble { position: absolute; left: 24px; top: 24px; width: 56px; height: 56px; border-radius: 28px; z-index: 3;
+    display: flex; align-items: center; justify-content: center; background: var(--surface-container-low); color: var(--on-surface-variant);
+    box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  #vol-sheet { position: absolute; left: 320px; top: 0; width: 640px; padding: 24px 32px 28px; border-radius: 0 0 28px 28px;
+    background: var(--surface-container-low); z-index: 4; }
+  #vol-row { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+  #vol-row .mu-btn { width: 72px; height: 72px; border-radius: 36px; font-size: 36px; background: var(--surface-container-high); color: var(--on-surface); }
+  #vol-bar { flex: 1; display: flex; gap: 4px; height: 40px; align-items: flex-end; }
+  #vol-bar i { flex: 1; border-radius: 4px; background: var(--surface-container-highest); }
+  #vol-bar i.on { background: var(--primary); }
+  #vol-val { margin-top: 12px; font-size: 16px; color: var(--on-surface-variant); }
   #set-sheet { z-index: 4; }
   #set-ver { font-size: 16px; color: var(--on-surface-variant); margin-top: 6px; }
   #set-url { display: block; width: 100%; height: 56px; margin-top: 12px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--outline);
@@ -646,6 +658,18 @@
   #cam-chime { position: absolute; right: 24px; top: 24px; z-index: 1; height: 48px; }
   #cam-chime.on { background: var(--mint); color: var(--on-mint); }
   #cam-grid { top: 88px; }
+  /* frame-1: screensaver */
+  #saver { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 18; background: #000; overflow: hidden; }
+  .saver-img { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; background: #000 center / cover no-repeat; opacity: 0; transition: opacity 2.5s ease; }
+  #saver-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.72) 100%); }
+  #saver-clock { position: absolute; right: 40px; top: 28px; font-size: 56px; font-weight: 300; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  #saver-card { position: absolute; left: 48px; bottom: 76px; width: 820px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+  #saver-kind { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: 3px; color: #2a1a12; background: #ffc4ae; padding: 4px 12px; border-radius: 12px; text-shadow: none; }
+  #saver-ar { font-family: 'Amiri Quran', 'Amiri', 'Noto Naskh Arabic', serif; font-size: 34px; line-height: 1.7; margin-top: 8px; }
+  #saver-text { font-size: 26px; line-height: 1.4; margin-top: 8px; font-style: italic; }
+  #saver-ref { font-size: 16px; margin-top: 10px; color: #ffc4ae; }
+  #saver-place { position: absolute; right: 40px; bottom: 44px; font-size: 16px; color: rgba(255,255,255,.85); text-align: right; }
+  #saver-credit { position: absolute; right: 40px; bottom: 22px; font-size: 12px; color: rgba(255,255,255,.6); text-align: right; }
   #door-pop { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 21; background: #000; }
   #door-img { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; object-fit: contain; }
   #door-bar { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 72px; border-radius: 36px; padding: 0 28px; display: flex; align-items: center; gap: 18px;
@@ -685,6 +709,9 @@
   <span id="hill2"></span>
 </div>
 <div id="app">
+  <button id="nav-vol" class="vol-bubble" aria-label="Volume" style="display:none">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg>
+    </button>
   <nav id="rail" aria-label="Views">
     <button id="nav-home" class="rail-btn on" aria-label="Home">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5M10 20v-6h4v6"></path></svg>
@@ -977,6 +1004,13 @@
   <img id="cam-full-img" alt="">
   <div id="cam-full-bar"><span id="cam-full-live" style="display:none">● LIVE</span><span id="cam-full-n"></span><span id="cam-full-tap">Tap to go back</span></div>
 </div>
+<div id="saver" style="display:none" aria-hidden="true">
+  <div id="saver-img-0" class="saver-img"></div><div id="saver-img-1" class="saver-img"></div>
+  <div id="saver-shade"></div>
+  <div id="saver-clock"></div>
+  <div id="saver-card"><div id="saver-kind"></div><div id="saver-ar" dir="rtl"></div><div id="saver-text"></div><div id="saver-ref"></div></div>
+  <div id="saver-place"></div><div id="saver-credit"></div>
+</div>
 <div id="door-pop" style="display:none" role="dialog" aria-label="Doorbell">
   <img id="door-img" alt="">
   <div id="door-bar"><span class="eyebrow">FRONT DOOR</span><span id="door-title">Someone's at the door</span><span id="door-time"></span><span id="door-live" style="display:none">● LIVE</span><span id="door-tap">Tap to close</span></div>
@@ -1000,6 +1034,12 @@
   <div class="sheet-lbl" style="margin:20px 0 8px"><span>Remind me (push to phones)</span></div>
   <div id="todo-when" class="segs"></div>
   <div class="sheet-foot"><button id="todo-cancel" class="outlined">Cancel</button><button id="todo-save" class="tonal">Add</button></div>
+</div>
+<div id="vol-sheet" style="display:none" role="dialog" aria-labelledby="vol-title">
+  <div id="vol-title" class="big-title">Volume</div>
+  <div id="vol-row"><button id="vol-down" class="mu-btn" aria-label="Quieter">−</button><div id="vol-bar"></div><button id="vol-up" class="mu-btn" aria-label="Louder">+</button></div>
+  <div id="vol-val"></div>
+  <div class="sheet-foot" style="gap:12px"><button id="vol-test" class="outlined">Test sound</button><button id="vol-close" class="tonal">Done</button></div>
 </div>
 <div id="set-sheet" style="display:none" role="dialog" aria-labelledby="set-title">
   <div id="set-title" class="big-title">Settings</div>
@@ -1039,6 +1079,9 @@
 <script src="athan.js"></script>
 <script src="quran.js"></script>
 <script src="doorbell.js"></script>
+<script src="volume.js"></script>
+<script src="saver-photos.js"></script>
+<script src="screensaver.js"></script>
 <script src="app.js"></script>
 <script>start(window.CONFIG);</script>
 </body>

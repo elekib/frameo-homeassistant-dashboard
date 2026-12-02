@@ -89,7 +89,7 @@ function start(cfg) {
     timeOf: timeOf, toast: toast, sendAll: sendAll, showView: showView, view: function () { return view; },
   };
   var tabs = [homeTab(ctx), todoCard(ctx), forecastTab(ctx), calendarTab(ctx), climateTab(ctx), lightsTab(ctx),
-    musicTab(ctx), evTab(ctx), recipesTab(ctx), settingsSheet(ctx), prayerTab(ctx), camerasTab(ctx), nightTab(ctx), quickCard(ctx), ayahCard(ctx), miniClimate(ctx), holidayCard(ctx), athanCard(ctx), quranTab(ctx), doorbellCard(ctx)];
+    musicTab(ctx), evTab(ctx), recipesTab(ctx), settingsSheet(ctx), prayerTab(ctx), camerasTab(ctx), nightTab(ctx), quickCard(ctx), ayahCard(ctx), miniClimate(ctx), holidayCard(ctx), athanCard(ctx), quranTab(ctx), doorbellCard(ctx), volumeSheet(ctx), screensaver(ctx)];
 
   $('scrim').onclick = function () { each('closeSheet'); };
   document.addEventListener('touchstart', function () { lastTouch = Date.now(); }, { passive: true });

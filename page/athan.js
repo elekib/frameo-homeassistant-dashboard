@@ -23,17 +23,36 @@ function athanCard(ctx) {
   var audio = null;
   var slideOn = false;
 
+  // Fajr's lower level is set on the Android media volume (through the kiosk bridge) and put back
+  // afterwards; the audio element itself always plays at full level. Outside the app it falls back
+  // to the element's volume.
+  var restoreTo = null;
+  function systemLevel(fraction) {
+    var v = typeof frameVolume === 'function' ? frameVolume() : null;
+    if (!v) return false;
+    if (restoreTo === null) restoreTo = v.get();
+    v.set(Math.max(1, Math.round(v.max() * fraction)));
+    return true;
+  }
+  function restoreLevel() {
+    var v = typeof frameVolume === 'function' ? frameVolume() : null;
+    if (v && restoreTo !== null) v.set(restoreTo);
+    restoreTo = null;
+  }
+
   function stop() {
     if (audio) { audio.onended = null; audio.pause(); audio = null; }
     if (slideOn) { $('athan-slide').style.display = 'none'; slideOn = false; }
+    restoreLevel();
   }
 
   function playList(files, volume, done) {
     var i = 0;
+    var elementVolume = volume < 1 && systemLevel(volume) ? 1 : volume;
     function next() {
-      if (i >= files.length) { audio = null; done(); return; }
+      if (i >= files.length) { audio = null; restoreLevel(); done(); return; }
       audio = new Audio(ctx.cfg.base + files[i++]);
-      audio.volume = volume;
+      audio.volume = elementVolume;
       audio.onended = next;
       audio.onerror = next;
       var p = audio.play();
@@ -43,6 +62,7 @@ function athanCard(ctx) {
   }
 
   function showSlide() {
+    if (window.Screensaver) window.Screensaver.wake();
     var now = new Date();
     var cur = ctx.cfg.prayer ? currentPrayer(prayerTimes(ctx.store, ctx.cfg.prayer.prefix), now) : null;
     ctx.setText('as-name', cur ? cur.name : 'Athan');
