@@ -1,7 +1,7 @@
 'use strict';
 // frame-1: doorbell popup. HA's "Frame doorbell: popup on ring" automation presses input_button.frame_doorbell;
-// the page shows the doorbell camera full screen (live MJPEG from HA, snapshots as a fallback) and plays a
-// chime when input_boolean.frame_doorbell_chime is on. Tap to close; it closes itself after a minute.
+// the page shows the doorbell camera full screen (Eufy P2P live view through HA, stills as a fallback) and
+// plays a chime when input_boolean.frame_doorbell_chime is on. Tap to close; it closes itself after 3 minutes.
 // The chime switch is in HA and on the Cameras tab.
 
 function doorbellCard(ctx) {
@@ -30,30 +30,73 @@ function doorbellCard(ctx) {
     return ctx.cfg.base + pic + (pic.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
   }
 
+  var liveWait = null;
+  var liveOn = false;
+  function liveCall(service) {
+    if (D.live && state && state.subId) ctx.sendAll(serviceCall(state, 'eufy_security', service, D.live, {}).send);
+  }
+
+  function snapshots() {                   // refresh the still image every 2 s
+    var img = $('door-img');
+    img.onerror = null;
+    $('door-live').style.display = 'none';
+    clearInterval(snapTimer);
+    snapTimer = setInterval(function () { img.src = camUrl(false); }, 2000);
+    img.src = camUrl(false);
+  }
+
   function close() {
     clearTimeout(closeTimer);
     clearInterval(snapTimer);
+    clearInterval(liveWait);
     snapTimer = null;
+    if (liveOn) liveCall('stop_p2p_livestream');
+    liveOn = false;
+    $('door-img').onerror = null;
     $('door-img').src = '';
+    $('door-live').style.display = 'none';
     $('door-pop').style.display = 'none';
+  }
+
+  // frame-1: start the doorbell's P2P livestream and switch to HA's MJPEG feed once it runs; stills until
+  // then, and again if no frames come. The stream stops when the popup closes.
+  function goLive() {
+    if (!D.live || !state || !state.subId) return;
+    liveOn = true;
+    liveCall('start_p2p_livestream');
+    var started = Date.now();
+    clearInterval(liveWait);
+    liveWait = setInterval(function () {
+      if ($('door-pop').style.display === 'none') { clearInterval(liveWait); return; }
+      var e = ctx.store[D.live];
+      var pic = e && e.a && e.a.entity_picture;
+      if (e && e.s === 'streaming' && pic) {
+        clearInterval(liveWait);
+        clearInterval(snapTimer);
+        snapTimer = null;
+        var img = $('door-img');
+        img.onerror = snapshots;
+        img.src = ctx.cfg.base + pic.replace('/api/camera_proxy/', '/api/camera_proxy_stream/');
+        $('door-live').style.display = '';
+        setTimeout(function () {
+          if ($('door-pop').style.display !== 'none' && img.src.indexOf('camera_proxy_stream') >= 0 && !img.naturalWidth) snapshots();
+        }, 12000);
+      } else if (Date.now() - started > 30000) clearInterval(liveWait); // stay on stills
+    }, 1000);
   }
 
   function open() {
     if (window.QuranPlayer) window.QuranPlayer.pause();
     ctx.setText('door-time', formatTime(new Date()));
-    var img = $('door-img');
-    function snapshots() {               // refresh the still image every 2 s while the popup is open
-      img.onerror = null;
-      if (!snapTimer) snapTimer = setInterval(function () { img.src = camUrl(false); }, 2000);
-      img.src = camUrl(false);
-    }
-    snapshots();                           // Eufy cameras have no always-on stream: refresh stills
+    var already = $('door-pop').style.display !== 'none';
+    if (!already) snapshots();
     $('door-pop').style.display = '';
+    if (!already) goLive();
     var b = window.HomeHQ;
     if (b && b.isBacklightOff && b.isBacklightOff()) b.setBacklight((ctx.cfg.night && ctx.cfg.night.onLevel) || 205);
     if (chimeOn() && chime) { try { chime.currentTime = 0; var p = chime.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* no audio */ } }
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(close, (D.showSeconds || 60) * 1000);
+    closeTimer = setTimeout(close, (D.showSeconds || 180) * 1000);
   }
 
   $('door-pop').onclick = close;

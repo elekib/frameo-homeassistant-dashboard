@@ -65,8 +65,9 @@
       chime: 'input_boolean.frame_doorbell_chime',
       // Snapshot source for the popup (refreshed every 2 s).
       camera: 'camera.doorbell',
+      live: 'camera.doorbell', // P2P livestream while the popup is open
       chimeFile: 'chime.wav',
-      showSeconds: 60,
+      showSeconds: 180,
     },
     // Backlight fully off from this time until 15 min before Fajr; a tap wakes it for 2 minutes.
     night: { off: 'input_datetime.frame_screen_off', fajr: P + 'fajr_prayer', onLevel: 205, wakeMinutes: 2 },
