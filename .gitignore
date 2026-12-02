@@ -7,3 +7,4 @@ homeassistant/backup/
 .claude/
 # Personal frame configuration (copy page/config.example.js)
 page/config.js
+kiosk-frame1/build/
