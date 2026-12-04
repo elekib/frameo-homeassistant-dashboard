@@ -13,7 +13,7 @@
     todo: 'todo.frame', // a Local To-do list (keeps due times)
     events: 'calendar.family', // the add sheet can also create events here
     // Reminder / event alerts from HA's "Frame: reminders and event alerts" automation.
-    alerts: { text: 'input_text.frame_alert', chimeFile: 'chime.wav', phoneName: 'your phone' },
+    alerts: { text: 'input_text.frame_alert', chimeFile: 'reminder.wav', phoneName: 'your phone' },
     climate: ['climate.downstairs', 'climate.living_room', 'climate.bedroom_ac'],
     lights: [
       { id: 'light.living_room', name: 'Living room', room: 'Downstairs' },
