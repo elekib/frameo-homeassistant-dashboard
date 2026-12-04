@@ -1,6 +1,6 @@
 'use strict';
 // frame-1: Naat tab. Plays a YouTube playlist (cfg.naat.playlist, or one video) with YouTube's own
-// embedded player, looping. Mini mode keeps the player playing as a 200×200 floating window on every
+// embedded player. Repeat (All / This naat / Off) and Shuffle are buttons on the tab. Mini mode keeps the player playing as a 200×200 floating window on every
 // tab (YouTube's minimum player size; the video must stay visible). Leaving the tab while it plays
 // switches to mini mode. The athan, the doorbell and the Quran player pause it.
 
@@ -17,7 +17,9 @@ function naatTab(ctx) {
   var mini = false;
   var onTab = false;
   var shuffle = false;
+  var repeat = 'all'; // 'all' (loop the playlist) | 'one' (replay the current naat) | 'off'
   try { shuffle = localStorage.getItem('naat-shuffle') === '1'; } catch (e) { /* none */ }
+  try { repeat = localStorage.getItem('naat-repeat') || 'all'; } catch (e) { /* none */ }
 
   var FULL = { w: 800, h: 752 };
   var MINI = 200;
@@ -34,7 +36,7 @@ function naatTab(ctx) {
 
   function create() {
     if (player) return;
-    var vars = { playsinline: 1, rel: 0, modestbranding: 1, loop: 1, iv_load_policy: 3 };
+    var vars = { playsinline: 1, rel: 0, modestbranding: 1, loop: repeat === 'off' ? 0 : 1, iv_load_policy: 3 };
     var opts = { width: FULL.w, height: FULL.h, playerVars: vars, events: { onReady: onReady, onStateChange: onState, onError: onError } };
     if (N.playlist) { vars.listType = 'playlist'; vars.list = N.playlist; } else { opts.videoId = N.video; vars.playlist = N.video; }
     player = new YT.Player('naat-player', opts);
@@ -42,7 +44,7 @@ function naatTab(ctx) {
 
   function onReady() {
     ready = true;
-    try { player.setLoop(true); player.setShuffle(shuffle); } catch (e) { /* older API */ }
+    try { player.setLoop(repeat !== 'off'); player.setShuffle(shuffle); } catch (e) { /* older API */ }
     render();
   }
 
@@ -52,6 +54,10 @@ function naatTab(ctx) {
   }
 
   function onState(e) {
+    if (e.data === 0 && repeat === 'one') { // ended: play the same naat again
+      try { player.seekTo(0, true); player.playVideo(); } catch (x) { /* none */ }
+      return;
+    }
     playing = e.data === 1 || e.data === 3; // playing or buffering
     if (playing && window.QuranPlayer) window.QuranPlayer.pause();
     render();
@@ -78,6 +84,8 @@ function naatTab(ctx) {
     ctx.setText('naat-pos', ready ? position() : '');
     $('naat-shuffle').className = 'tonal' + (shuffle ? ' on' : '');
     ctx.setText('naat-shuffle-t', 'Shuffle: ' + (shuffle ? 'On' : 'Off'));
+    $('naat-repeat').className = 'tonal' + (repeat !== 'off' ? ' on' : '');
+    ctx.setText('naat-repeat-t', 'Repeat: ' + (repeat === 'all' ? 'All' : repeat === 'one' ? 'This naat' : 'Off'));
     ctx.setText('naat-mini-t', 'Mini player: ' + (mini ? 'On' : 'Off'));
     $('naat-mini').className = 'tonal' + (mini ? ' on' : '');
     layout();
@@ -115,6 +123,12 @@ function naatTab(ctx) {
     shuffle = !shuffle;
     try { localStorage.setItem('naat-shuffle', shuffle ? '1' : '0'); } catch (e) { /* full */ }
     if (ready) { try { player.setShuffle(shuffle); } catch (e) { /* none */ } }
+    render();
+  };
+  $('naat-repeat').onclick = function () {
+    repeat = repeat === 'all' ? 'one' : repeat === 'one' ? 'off' : 'all';
+    try { localStorage.setItem('naat-repeat', repeat); } catch (e) { /* full */ }
+    if (ready) { try { player.setLoop(repeat !== 'off'); } catch (e) { /* none */ } }
     render();
   };
   $('naat-mini').onclick = function () { mini = !mini; render(); };

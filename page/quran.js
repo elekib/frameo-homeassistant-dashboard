@@ -26,6 +26,8 @@ function quranTab(ctx) {
   var lang = 'en'; // text: 'en' | 'ur' | 'both'
   var spoken = 'off'; // audio after each ayah: 'off' | 'en' | 'ur'
   var phase = 'ar';   // what is playing now: the Arabic ayah or its spoken translation
+  var after = 'next'; // at the end of a surah: 'next' (go on to the next surah) | 'repeat' | 'stop'
+  try { after = localStorage.getItem('quran-after') || 'next'; } catch (e) { /* none */ }
   try { spoken = localStorage.getItem('quran-spoken') || 'off'; } catch (e) { /* none */ }
   try { lang = localStorage.getItem('quran-lang') || 'en'; } catch (e) { /* none */ }
   try { var saved = localStorage.getItem('quran-reciter'); RECITERS.forEach(function (r) { if (r.id === saved) reciter = r; }); } catch (e) { /* none */ }
@@ -57,6 +59,12 @@ function quranTab(ctx) {
   function renderSpoken() {
     ctx.setHTML('qr-spoken', [['off', 'Arabic only'], ['en', '+ English'], ['ur', '+ اردو']].map(function (l) {
       return '<button class="seg' + (l[0] === spoken ? ' on' : '') + '" data-s="' + l[0] + '">' + l[1] + '</button>';
+    }).join(''));
+  }
+
+  function renderAfter() {
+    ctx.setHTML('qr-after', [['next', 'Next surah'], ['repeat', 'Repeat surah'], ['stop', 'Stop']].map(function (l) {
+      return '<button class="seg' + (l[0] === after ? ' on' : '') + '" data-a="' + l[0] + '">' + l[1] + '</button>';
     }).join(''));
   }
 
@@ -123,6 +131,8 @@ function quranTab(ctx) {
   function advance() {
     if (cur && phase === 'ar' && TRANSLATION_AUDIO[spoken]) { playTranslation(); return; }
     if (cur && idx < cur.ar.length - 1) playAt(idx + 1);
+    else if (cur && after === 'repeat') playAt(0);
+    else if (cur && after === 'next') loadSurah(cur.n % 114 + 1); // An-Nas goes on to Al-Fatihah
     else { playing = false; phase = 'ar'; renderNow(); }
   }
   audio.onended = advance;
@@ -182,6 +192,13 @@ function quranTab(ctx) {
     try { localStorage.setItem('quran-spoken', spoken); } catch (e) { /* full */ }
     renderSpoken();
   };
+  $('qr-after').onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.seg') : null;
+    if (!b) return;
+    after = b.getAttribute('data-a');
+    try { localStorage.setItem('quran-after', after); } catch (e) { /* full */ }
+    renderAfter();
+  };
   $('qr-play').onclick = function () {
     if (!cur) { loadSurah(1); return; }
     if (playing) { audio.pause(); playing = false; renderNow(); }
@@ -208,6 +225,7 @@ function quranTab(ctx) {
   loadList();
   renderLang();
   renderSpoken();
+  renderAfter();
   renderReciters();
   renderNow();
   return {
