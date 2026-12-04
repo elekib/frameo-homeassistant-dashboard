@@ -10,7 +10,10 @@
     waste: '',
     calendars: ['calendar.family', 'calendar.united_states', 'calendar.islamic_holidays'],
     holidays: ['calendar.united_states', 'calendar.islamic_holidays'],
-    todo: 'todo.shopping_list',
+    todo: 'todo.frame', // a Local To-do list (keeps due times)
+    events: 'calendar.family', // the add sheet can also create events here
+    // Reminder / event alerts from HA's "Frame: reminders and event alerts" automation.
+    alerts: { text: 'input_text.frame_alert', chimeFile: 'chime.wav', phoneName: 'your phone' },
     climate: ['climate.downstairs', 'climate.living_room', 'climate.bedroom_ac'],
     lights: [
       { id: 'light.living_room', name: 'Living room', room: 'Downstairs' },
@@ -27,6 +30,7 @@
       athan: [
         { id: 'automation.athan_day', name: 'Athan' },
         { id: 'automation.athan_fajr', name: 'Fajr athan' },
+        { id: 'input_boolean.dua_after_athan', name: 'Dua after' },
       ],
     },
     // Eufy camera.* pictures (needs an Eufy integration whose camera.* picture follows the latest event); `live` = P2P livestream.
@@ -55,6 +59,8 @@
     athan: {
       button: 'input_button.frame_athan',
       fajrButton: 'input_button.frame_athan_fajr',
+      // HA switches for the athan on this frame (Prayer tab, "Athan on this frame").
+      frameSwitches: { day: 'input_boolean.athan_on_frame', fajr: 'input_boolean.fajr_athan_on_frame', dua: 'input_boolean.dua_after_athan_on_frame' },
       files: { day: '/local/athan/athan.mp3', fajr: '/local/athan/fajr.mp3', dua: '/local/athan/dua.mp3' },
       dayVolume: 1,
       fajrVolume: 0.3,
@@ -81,6 +87,7 @@
   cfg.extraIds = ['fajr_prayer', 'sunrise_time', 'dhuhr_prayer', 'asr_prayer', 'maghrib_prayer', 'isha_prayer']
     .map(function (k) { return P + k; })
     .concat(cfg.prayer.athan.map(function (a) { return a.id; }), cfg.cameras.map(function (c) { return c.id; }), cfg.cameras.map(function (c) { return c.live; }).filter(Boolean), [cfg.night.off],
-      cfg.quick.map(function (q) { return q.id; }), [cfg.athan.button, cfg.athan.fajrButton, cfg.doorbell.button, cfg.doorbell.chime, cfg.doorbell.camera]);
+      cfg.quick.map(function (q) { return q.id; }), [cfg.athan.button, cfg.athan.fajrButton, cfg.doorbell.button, cfg.doorbell.chime, cfg.doorbell.camera, cfg.alerts.text],
+      Object.keys(cfg.athan.frameSwitches).map(function (k) { return cfg.athan.frameSwitches[k]; }));
   window.CONFIG = cfg;
 })();

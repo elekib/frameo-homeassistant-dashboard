@@ -19,7 +19,7 @@ function naatTab(ctx) {
   var shuffle = false;
   try { shuffle = localStorage.getItem('naat-shuffle') === '1'; } catch (e) { /* none */ }
 
-  var FULL = { w: 736, h: 414 };
+  var FULL = { w: 800, h: 752 };
   var MINI = 200;
 
   function loadApi() {

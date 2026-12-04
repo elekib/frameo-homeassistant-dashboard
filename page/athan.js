@@ -4,6 +4,22 @@
 // (audio only, quieter, screen left as it is). The page plays the athan and then the du'a itself,
 // so no player window appears. Tap the slide to stop.
 
+// frame-1: "Athan on this frame" switches (Prayer tab). They are HA input_booleans (cfg.athan.frameSwitches), so
+// HA tracks them too; without that config they fall back to the frame's own storage. Default on.
+var FRAME_ATHAN = [{ key: 'day', name: 'Athan' }, { key: 'fajr', name: 'Fajr athan' }, { key: 'dua', name: 'Dua after' }];
+var FRAME_ATHAN_STORE = null; // set by athanCard: { ids: {...}, store: ctx.store }
+function frameAthanEntity(key) {
+  return FRAME_ATHAN_STORE && FRAME_ATHAN_STORE.ids && FRAME_ATHAN_STORE.ids[key];
+}
+function frameAthanOn(key) {
+  var id = frameAthanEntity(key);
+  if (id) { var e = FRAME_ATHAN_STORE.store[id]; return !e || e.s !== 'off'; }
+  try { return localStorage.getItem('athan-frame-' + key) !== '0'; } catch (e) { return true; }
+}
+function setFrameAthan(key, on) {
+  try { localStorage.setItem('athan-frame-' + key, on ? '1' : '0'); } catch (e) { /* storage full */ }
+}
+
 // The prayer whose time is closest to now (within 20 minutes), for the slide's title.
 function currentPrayer(times, now) {
   var best = null;
@@ -19,6 +35,7 @@ function athanCard(ctx) {
   var A = ctx.cfg.athan;
   var $ = ctx.$;
   if (!A) return {};
+  FRAME_ATHAN_STORE = { ids: A.frameSwitches || null, store: ctx.store };
   var seen = {};
   var audio = null;
   var slideOn = false;
@@ -83,10 +100,10 @@ function athanCard(ctx) {
       // No slide for Fajr; a touch anywhere stops it.
       var tapStop = function () { document.removeEventListener('touchstart', tapStop); stop(); };
       document.addEventListener('touchstart', tapStop, { passive: true });
-      playList([A.files.fajr, A.files.dua], A.fajrVolume, function () { document.removeEventListener('touchstart', tapStop); });
+      playList(frameAthanOn('dua') ? [A.files.fajr, A.files.dua] : [A.files.fajr], A.fajrVolume, function () { document.removeEventListener('touchstart', tapStop); });
     } else {
       showSlide();
-      playList([A.files.day, A.files.dua], A.dayVolume, stop);
+      playList(frameAthanOn('dua') ? [A.files.day, A.files.dua] : [A.files.day], A.dayVolume, stop);
     }
   }
 
@@ -102,6 +119,7 @@ function athanCard(ctx) {
     if (prev === undefined || prev === e.s) return;
     var t = new Date(e.s);
     if (isNaN(t) || Math.abs(Date.now() - t) > 120000) return;
+    if (!frameAthanOn(kind)) return; // switched off on this frame
     start(kind);
   }
 

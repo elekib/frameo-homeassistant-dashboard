@@ -58,7 +58,6 @@ function todoCard(ctx) {
   var todoReady = false; // the first snapshot only seeds the store; the list is fetched on connect
 
   var todos = [];
-  var newDue = null;
 
   function renderTodos() {
     var now = new Date();
@@ -75,18 +74,61 @@ function todoCard(ctx) {
     if (cfg.todo && state && state.subId) sendAll(refresh(state, cfg, 'todo').send);
   }
 
-  function renderReminderChoices() {
-    setHTML('todo-when', reminderOptions(new Date()).map(function (o) {
-      var on = (o.due ? o.due.getTime() : 0) === (newDue ? newDue.getTime() : 0);
-      return '<button class="seg' + (on ? ' on' : '') + '" data-due="' + (o.due ? o.due.getTime() : '') + '"><span class="chk">' +
-        CHECK + '</span>' + o.label + '</button>';
+  // frame-1: the add sheet makes a to-do (on cfg.todo, a Local To-do list) or a calendar event (cfg.events),
+  // with a day, a time and up to two alerts. The alerts are written into the description as "Alerts: A, B"
+  // (minutes before; "-" for none); HA's "Frame: reminders and event alerts" automation reads them and shows
+  // A on this frame with sound and pushes B to the phone.
+  var ALERTS = [['-', 'None'], ['0', 'At time'], ['5', '5 min'], ['15', '15 min'], ['30', '30 min'], ['60', '1 hr'], ['1440', '1 day']];
+  var DURS = [[30, '30 min'], [60, '1 hr'], [120, '2 hr'], [180, '3 hr']];
+  var TIMES = [[null, ''], [540, '9 AM'], [720, '12 PM'], [1080, '6 PM'], [1260, '9 PM']];
+  var f = null; // the sheet's form
+
+  function chips(id, list, cur, attr) {
+    setHTML(id, list.map(function (o) {
+      return '<button class="seg' + (String(o[0]) === String(cur) ? ' on' : '') + '" data-' + attr + '="' + o[0] + '"><span class="chk">' + CHECK + '</span>' + o[1] + '</button>';
     }).join(''));
   }
 
+  function nextQuarter(now) { return Math.ceil((now.getHours() * 60 + now.getMinutes() + 1) / 15) * 15; }
+
+  function renderForm() {
+    var now = new Date();
+    $('todo-kind').innerHTML = [['todo', 'To-do'], ['event', 'Calendar event']].map(function (k) {
+      return '<button class="seg' + (f.kind === k[0] ? ' on' : '') + '" data-k="' + k[0] + '"><span class="chk">' + CHECK + '</span>' + k[1] + '</button>';
+    }).join('');
+    if (!cfg.events) $('todo-kind').style.display = 'none';
+    $('todo-input').placeholder = f.kind === 'event' ? 'Event name' : 'What needs doing?';
+    var days = [];
+    for (var d = 0; d < 7; d++) {
+      var day = addDays(now, d);
+      days.push([d, d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : DAYS[day.getDay()].slice(0, 3) + ' ' + day.getDate()]);
+    }
+    chips('todo-day', days, f.day, 'd');
+    var times = TIMES.map(function (t) { return t[0] === null ? [null, f.kind === 'event' ? 'All day' : 'No time'] : t; });
+    chips('todo-time', times, f.time === null ? null : (TIMES.some(function (t) { return t[0] === f.time; }) ? f.time : 'x'), 't');
+    var hasTime = f.time !== null;
+    $('todo-clock').className = hasTime ? '' : 'off';
+    setText('todo-tval', hasTime ? formatTime(new Date(2000, 0, 1, Math.floor(f.time / 60), f.time % 60)) : '–');
+    $('todo-dur-wrap').style.display = f.kind === 'event' && hasTime ? '' : 'none';
+    chips('todo-dur', DURS, f.dur, 'u');
+    $('todo-alerts').style.display = hasTime ? '' : 'none';
+    chips('todo-a1', ALERTS, f.a1, 'a');
+    chips('todo-a2', ALERTS, f.a2, 'a');
+    if (cfg.alerts && cfg.alerts.phoneName) setText('todo-a2-lbl', 'Second alert to ' + cfg.alerts.phoneName);
+  }
+
+  function setKind(k) {
+    f.kind = k;
+    f.a1 = k === 'event' ? '15' : '0';
+    f.a2 = '-';
+    if (k === 'event' && f.time === null) f.time = nextQuarter(new Date()) % 1440;
+    renderForm();
+  }
+
   function openTodoSheet() {
-    newDue = null;
+    f = { kind: 'todo', day: 0, time: null, dur: 60, a1: '0', a2: '-' };
     $('todo-input').value = '';
-    renderReminderChoices();
+    renderForm();
     $('scrim').style.display = '';
     $('todo-sheet').style.display = '';
     $('todo-input').focus();
@@ -98,29 +140,75 @@ function todoCard(ctx) {
     $('todo-sheet').style.display = 'none';
   }
 
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+
   function saveTodo() {
     var text = $('todo-input').value.replace(/\s+/g, ' ').trim();
-    if (!text || !state) return;
-    var data = { item: text };
-    if (newDue) data.due_datetime = localIso(newDue);
-    sendAll(serviceCall(state, 'todo', 'add_item', cfg.todo, data).send);
-    todos = todos.concat([{ uid: 'new-' + Date.now(), summary: text, due: newDue, dueHasTime: !!newDue, n: todos.length }]);
-    renderTodos();
+    if (!text) { ctx.toast('Type a name first'); return; }
+    if (!state || !state.subId) { ctx.toast('Not connected to Home Assistant yet — try again in a moment'); return; }
+    var day = addDays(new Date(), f.day);
+    var start = f.time === null ? null : new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(f.time / 60), f.time % 60);
+    var alerts = start ? 'Alerts: ' + f.a1 + ', ' + f.a2 : '';
+    if (f.kind === 'event') {
+      var ev = { summary: text };
+      if (alerts) ev.description = alerts;
+      if (start) { ev.start_date_time = localIso(start); ev.end_date_time = localIso(new Date(start.getTime() + f.dur * 60000)); }
+      else { ev.start_date = ymd(day); ev.end_date = ymd(addDays(day, 1)); }
+      sendAll(serviceCall(state, 'calendar', 'create_event', cfg.events, ev).send);
+      ctx.toast('Added to the calendar: ' + text);
+    } else {
+      var data = { item: text };
+      if (start) data.due_datetime = localIso(start);
+      else if (f.day > 0) data.due_date = ymd(day);
+      if (alerts) data.description = alerts;
+      sendAll(serviceCall(state, 'todo', 'add_item', cfg.todo, data).send);
+      todos = todos.concat([{ uid: 'new-' + Date.now(), summary: text, due: start || (f.day > 0 ? day : null), dueHasTime: !!start, n: todos.length }]);
+      renderTodos();
+      setTimeout(refetchTodos, 800);
+    }
     closeTodoSheet();
-    setTimeout(refetchTodos, 800);
   }
 
   $('todo-add').onclick = openTodoSheet;
   $('todo-save').onclick = saveTodo;
   $('todo-cancel').onclick = closeTodoSheet;
-  $('todo-input').onkeydown = function (ev) { if (ev.keyCode === 13) saveTodo(); };
-  $('todo-when').onclick = function (ev) {
-    var b = ev.target.closest('button');
-    if (!b) return;
-    var v = b.getAttribute('data-due');
-    newDue = v ? new Date(+v) : null;
-    renderReminderChoices();
-  };
+  $('todo-input').onkeydown = function (ev) { if (ev.keyCode === 13) $('todo-input').blur(); };
+  function pick(id, fn) {
+    $(id).onclick = function (ev) { var b = ev.target.closest ? ev.target.closest('button') : null; if (b) { fn(b); renderForm(); } };
+  }
+  pick('todo-kind', function (b) { setKind(b.getAttribute('data-k')); });
+  pick('todo-day', function (b) { f.day = +b.getAttribute('data-d'); });
+  pick('todo-time', function (b) { var v = b.getAttribute('data-t'); f.time = v === 'null' ? null : +v; });
+  pick('todo-dur', function (b) { f.dur = +b.getAttribute('data-u'); });
+  pick('todo-a1', function (b) { f.a1 = b.getAttribute('data-a'); });
+  pick('todo-a2', function (b) { f.a2 = b.getAttribute('data-a'); });
+  // − / + move the time by one minute; hold to repeat (faster after a second, in 5-minute steps).
+  function stepTime(d) { if (f.time !== null) { f.time = (f.time + 1440 + d) % 1440; renderForm(); } }
+  function holdButton(id, dir) {
+    var el = $(id);
+    var rep = null;
+    var start = 0;
+    function stop() { clearTimeout(rep); rep = null; }
+    function tick() {
+      var held = Date.now() - start;
+      stepTime(dir * (held > 1500 ? 5 : 1));
+      rep = setTimeout(tick, held > 1500 ? 150 : 110);
+    }
+    function down(ev) { if (ev && ev.preventDefault) ev.preventDefault(); start = Date.now(); stepTime(dir); stop(); rep = setTimeout(tick, 450); }
+    if (el.addEventListener) {
+      el.addEventListener('touchstart', down, { passive: false });
+      el.addEventListener('touchend', stop);
+      el.addEventListener('touchcancel', stop);
+      el.addEventListener('mousedown', down);
+      el.addEventListener('mouseup', stop);
+      el.addEventListener('mouseleave', stop);
+    } else {
+      el.onclick = function () { stepTime(dir); };
+    }
+  }
+  holdButton('todo-tminus', -1);
+  holdButton('todo-tplus', 1);
+
   $('todo-list').onclick = function (ev) {
     var row = ev.target.closest('.todo');
     if (!row || !state) return;

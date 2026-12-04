@@ -77,8 +77,11 @@
   #app { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; }
 
   /* floating navigation rail */
-  #rail { position: absolute; left: 20px; top: 50%; margin-top: -256px; width: 64px; padding: 8px 0; border-radius: 32px;
-    background: var(--surface-container-low); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; }
+  #rail { position: absolute; left: 20px; top: 24px; width: 64px; display: flex; flex-direction: column; gap: 16px; z-index: 2; }
+  /* frame-1: the rail in islands: home/weather/calendar, prayer/Quran/naats, lights/climate/cameras */
+  .rail-island { width: 64px; padding: 8px 0; border-radius: 32px; background: var(--surface-container-low);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .rail-extra:not(:has(.rail-btn:not([style*="none"]))) { display: none; }
   .rail-btn { width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: var(--on-surface-variant); }
   .rail-btn.on { background: var(--secondary-container); color: var(--on-secondary-container); }
   .view { position: absolute; left: 108px; top: 0; right: 0; bottom: 0; }
@@ -144,12 +147,12 @@
   html.night #mc-ctl #mc-play { color: #24124a; }
   #set-sheet, #todo-sheet { position: absolute; left: 320px; top: 0; width: 640px; padding: 24px 32px 28px; border-radius: 0 0 28px 28px;
     background: var(--surface-container-low); }
-  /* frame-1: floating volume bubble above the rail */
-  .vol-bubble { position: absolute; left: 24px; top: 24px; width: 56px; height: 56px; border-radius: 28px; z-index: 3;
+  /* frame-1: floating volume bubble below the rail */
+  .vol-bubble { position: absolute; left: 20px; top: 712px; width: 64px; height: 64px; border-radius: 32px; z-index: 3;
     display: flex; align-items: center; justify-content: center; background: var(--surface-container-low); color: var(--on-surface-variant);
     box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-  /* volume panel: top-left corner next to its bubble, above the naat mini player */
-  #vol-sheet { position: absolute; left: 96px; top: 16px; width: 480px; padding: 20px 24px 22px; border-radius: 28px;
+  /* volume panel: bottom-left corner next to its bubble, above the naat mini player */
+  #vol-sheet { position: absolute; left: 96px; bottom: 16px; width: 480px; padding: 20px 24px 22px; border-radius: 28px;
     background: var(--surface-container-low); z-index: 22; box-shadow: 0 8px 28px rgba(0,0,0,.3); }
   #vol-row { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
   #vol-row .mu-btn { width: 72px; height: 72px; border-radius: 36px; font-size: 36px; background: var(--surface-container-high); color: var(--on-surface); }
@@ -165,8 +168,23 @@
   #todo-input { display: block; width: 100%; height: 56px; margin-top: 16px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--outline);
     background: var(--surface-container); color: var(--on-surface); font: inherit; font-size: 20px; -webkit-user-select: text; user-select: text; }
   #todo-input:focus { outline: 2px solid var(--primary); outline-offset: -2px; border-color: var(--primary); }
-  #todo-when { margin-top: 20px; }
-  #todo-when .seg { flex: 1; padding: 0 8px; }
+  #todo-sheet { left: 120px; width: 1040px; max-height: 800px; overflow-y: auto; padding-top: 18px; padding-bottom: 20px; }
+  #todo-sheet #todo-kind { width: 520px; }
+  #todo-sheet .sheet-lbl { margin: 10px 0 6px; }
+  #todo-kind .seg { flex: 1; }
+  .segs.chips { flex-wrap: wrap; gap: 8px; }
+  .segs.chips .seg { height: 44px; padding: 0 14px; }
+  #todo-time-row { display: flex; align-items: center; gap: 12px; }
+  #todo-clock { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  #todo-clock .mu-btn { width: 48px; height: 48px; border-radius: 24px; font-size: 26px; background: var(--surface-container-high); color: var(--on-surface); }
+  #todo-tval { min-width: 104px; text-align: center; font-size: 22px; font-weight: 500; }
+  #todo-clock.off { opacity: .35; pointer-events: none; }
+  /* frame-1: reminder / event alert popup */
+  #alert-pop { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 23; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+  #alert-card { width: 720px; padding: 40px 48px; border-radius: 36px; background: var(--surface-container-low); text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+  #alert-title { font-size: 44px; font-weight: 500; margin-top: 14px; line-height: 1.2; }
+  #alert-when { font-size: 26px; color: var(--primary); margin-top: 12px; }
+  #alert-tap { font-size: 16px; color: var(--on-surface-variant); margin-top: 24px; }
   #todo-sheet .sheet-foot { gap: 12px; }
 
   /* forecast */
@@ -541,7 +559,7 @@
   #pr-big-name { font-size: 64px; font-weight: 400; color: var(--primary); margin-top: 12px; }
   #pr-big-time { font-size: 40px; margin-top: 4px; }
   #pr-big-in { font-size: 20px; color: var(--on-surface-variant); margin-top: 8px; }
-  #pr-athan { display: flex; gap: 12px; margin-top: 12px; }
+  #pr-athan, #pr-athan-frame { display: flex; gap: 12px; margin-top: 12px; }
   .pr-sw { flex: 1; height: 72px; padding: 0 20px; border-radius: 24px; background: var(--surface-container-high); display: flex; flex-direction: column; justify-content: center; }
   .pr-sw.on { background: var(--mint); color: var(--on-mint); }
   .pr-sw-n { font-size: 18px; font-weight: 600; }
@@ -569,6 +587,9 @@
   .q.on .q-s { color: var(--on-btn); }
   .q.warn { background: var(--primary-container); color: var(--on-primary-container); }
   .q.warn .q-s { color: var(--on-primary-container); }
+  .q { position: relative; overflow: hidden; }
+  .q-hold { position: absolute; left: 0; bottom: 0; height: 5px; width: 0; background: var(--primary); }
+  .q.holding .q-hold { width: 100%; transition: width 0.9s linear; }
   #ayah { position: absolute; left: 0; top: 428px; width: 760px; max-height: 200px; overflow: hidden; padding: 4px 8px; }
   #ayah-ar { font-size: 26px; line-height: 1.6; color: var(--on-surface); font-family: "Noto Naskh Arabic", "Droid Arabic Naskh", serif; }
   #ayah-en { font-size: 17px; line-height: 1.4; color: var(--on-surface); margin-top: 6px; font-style: italic; }
@@ -660,8 +681,8 @@
   #cam-chime.on { background: var(--mint); color: var(--on-mint); }
   #cam-grid { top: 88px; }
   /* frame-1: Naat tab and mini player */
-  #naat-head { position: absolute; left: 24px; top: 24px; }
-  #naat-side { position: absolute; left: 788px; top: 88px; right: 24px; display: flex; flex-direction: column; gap: 14px; }
+  #naat-head { position: absolute; left: 848px; top: 24px; }
+  #naat-side { position: absolute; left: 848px; top: 96px; right: 24px; display: flex; flex-direction: column; gap: 14px; }
   #naat-title { font-size: 24px; font-weight: 500; line-height: 1.3; max-height: 128px; overflow: hidden; }
   #naat-pos { font-size: 16px; color: var(--on-surface-variant); }
   #naat-ctl { display: flex; gap: 12px; align-items: center; margin: 6px 0 4px; }
@@ -672,12 +693,14 @@
   #naat-side .tonal.on { background: var(--primary); color: var(--on-primary, #fff); }
   #naat-note { font-size: 14px; color: var(--on-surface-variant); margin-top: 8px; }
   #naat-wrap { position: absolute; z-index: 17; background: #000; overflow: hidden; }
-  #naat-wrap.full { left: 132px; top: 88px; width: 736px; height: 414px; border-radius: 24px; }
-  #naat-wrap.mini { left: 1052px; top: 520px; width: 200px; height: 248px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  #naat-wrap.full { left: 132px; top: 24px; width: 800px; height: 752px; border-radius: 24px; }
+  #naat-wrap.mini { left: 1040px; top: 500px; width: 200px; height: 264px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
   #naat-wrap.full #naat-mini-bar { display: none; }
-  #naat-mini-bar { display: flex; height: 48px; background: #1d2230; }
+  #naat-mini-bar { display: flex; height: 64px; background: #1d2230; }
   #naat-mini-bar button { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; }
-  #naat-mini-bar svg { width: 22px; height: 22px; }
+  #naat-mini-bar button { min-width: 64px; height: 64px; }
+  #naat-mini-bar button:active { background: rgba(255,255,255,.15); }
+  #naat-mini-bar svg { width: 28px; height: 28px; }
   /* frame-1: screensaver */
   #saver { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; z-index: 18; background: #000; overflow: hidden; }
   .saver-img { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; background: #000 center / cover no-repeat; opacity: 0; transition: opacity 2.5s ease; }
@@ -733,17 +756,9 @@
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg>
     </button>
   <nav id="rail" aria-label="Views">
+    <div class="rail-island" role="group" aria-label="Home, weather, calendar">
     <button id="nav-home" class="rail-btn on" aria-label="Home">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V20h14V9.5M10 20v-6h4v6"></path></svg>
-    </button>
-    <button id="nav-prayer" class="rail-btn" aria-label="Prayer times">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2M7 11a5 5 0 0 1 10 0v9H7zM4 20V12M20 20V12M3 20h18M10.5 20v-3a1.5 1.5 0 0 1 3 0v3"></path></svg>
-    </button>
-    <button id="nav-quran" class="rail-btn" aria-label="Quran">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"></path></svg>
-    </button>
-    <button id="nav-naat" class="rail-btn" aria-label="Naats">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="16.5" cy="16" r="2.5"></circle></svg>
     </button>
     <button id="nav-forecast" class="rail-btn" aria-label="Forecast">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5v1.2M3.6 8.6h1.2M5 5.1l.9.9M12.1 5.1l-.9.9M5.6 10.9A3.6 3.6 0 0 1 11.7 7.4M9 20h8.5a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 8.4 13.6 3.2 3.2 0 0 0 9 20z"></path></svg>
@@ -751,15 +766,30 @@
     <button id="nav-cal" class="rail-btn" aria-label="Calendar">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2.5 2.5 0 0 1 2.5-2.5h12a2.5 2.5 0 0 1 2.5 2.5v10.5a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5zM3.5 10h17M8 3v4M16 3v4"></path></svg>
     </button>
-    <button id="nav-climate" class="rail-btn" aria-label="Climate">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0zM12 17.5V11"></path></svg>
+    </div>
+    <div class="rail-island" role="group" aria-label="Prayer, Quran, naats">
+    <button id="nav-prayer" class="rail-btn" aria-label="Prayer times">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2M7 11a5 5 0 0 1 10 0v9H7zM4 20V12M20 20V12M3 20h18M10.5 20v-3a1.5 1.5 0 0 1 3 0v3"></path></svg>
     </button>
+    <button id="nav-quran" class="rail-btn" aria-label="Quran">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"></path></svg>
+    </button>
+    <button id="nav-naat" class="rail-btn" aria-label="Naats">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5a7.5 7.5 0 1 0 0 15 6 6 0 1 1 0-15z"></path><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5M19 7a7 7 0 0 1 0 10"></path></svg>
+    </button>
+    </div>
+    <div class="rail-island" role="group" aria-label="Lights, climate, cameras">
     <button id="nav-lights" class="rail-btn" aria-label="Lights">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"></path></svg>
+    </button>
+    <button id="nav-climate" class="rail-btn" aria-label="Climate">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0zM12 17.5V11"></path></svg>
     </button>
     <button id="nav-cams" class="rail-btn" aria-label="Cameras">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 6.3l13.3 3.6a1 1 0 0 1 .7 1.2l-1 3.8a1 1 0 0 1-1.2.7L1.7 12a1 1 0 0 1-.7-1.2l1-3.8a1 1 0 0 1 1.2-.7z"></path><path d="M17.6 11.5l3.4-1v5l-4.6-1.3"></path><path d="M7 14.2V20M3 20h4"></path><circle cx="6.2" cy="9.6" r=".6" fill="currentColor"></circle></svg>
     </button>
+    </div>
+    <div class="rail-island rail-extra">
     <button id="nav-music" class="rail-btn" aria-label="Music">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>
     </button>
@@ -772,6 +802,7 @@
     <button id="nav-set" class="rail-btn" aria-label="Settings" style="display:none">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
     </button>
+    </div>
   </nav>
 
   <div id="view-home" class="view">
@@ -881,6 +912,8 @@
       <div id="pr-big-in"></div>
       <span class="eyebrow" style="margin-top:auto">ATHAN ON ALEXA</span>
       <div id="pr-athan"></div>
+      <span class="eyebrow" style="margin-top:16px">ATHAN ON THIS FRAME</span>
+      <div id="pr-athan-frame" class="pr-sws"></div>
     </section>
     <section id="pr-times" aria-label="Today's prayer times">
       <div class="big-title">Today</div>
@@ -1072,11 +1105,23 @@
 <div id="toast" style="display:none"></div>
 <div id="scrim" style="display:none"></div>
 <div id="todo-sheet" style="display:none" role="dialog" aria-labelledby="todo-sheet-name">
-  <div id="todo-sheet-name" class="big-title">New to-do</div>
-  <input id="todo-input" type="text" maxlength="120" placeholder="What needs doing?" autocomplete="off" aria-label="To-do">
-  <div class="sheet-lbl" style="margin:20px 0 8px"><span>Remind me (push to phones)</span></div>
-  <div id="todo-when" class="segs"></div>
+  <div id="todo-kind" class="segs"><button class="seg on" data-k="todo"><span class="chk"></span>To-do</button><button class="seg" data-k="event"><span class="chk"></span>Calendar event</button></div>
+  <input id="todo-input" type="text" maxlength="120" placeholder="What needs doing?" autocomplete="off" aria-label="Title">
+  <div class="sheet-lbl"><span>Day</span></div>
+  <div id="todo-day" class="segs chips"></div>
+  <div class="sheet-lbl"><span>Time</span></div>
+  <div id="todo-time-row"><div id="todo-time" class="segs chips"></div>
+    <div id="todo-clock"><button class="mu-btn" id="todo-tminus" aria-label="One minute earlier">−</button><span id="todo-tval"></span><button class="mu-btn" id="todo-tplus" aria-label="One minute later">+</button></div></div>
+  <div id="todo-dur-wrap"><div class="sheet-lbl"><span>Length</span></div><div id="todo-dur" class="segs chips"></div></div>
+  <div id="todo-alerts">
+    <div class="sheet-lbl"><span>Alert on this frame (with sound)</span></div><div id="todo-a1" class="segs chips"></div>
+    <div class="sheet-lbl"><span id="todo-a2-lbl">Second alert to phone</span></div><div id="todo-a2" class="segs chips"></div>
+  </div>
   <div class="sheet-foot"><button id="todo-cancel" class="outlined">Cancel</button><button id="todo-save" class="tonal">Add</button></div>
+</div>
+<div id="alert-pop" style="display:none" role="alertdialog" aria-label="Reminder">
+  <div id="alert-card"><span class="eyebrow">REMINDER</span><div id="alert-title"></div><div id="alert-when"></div><div id="alert-tap">Tap to dismiss</div></div>
+</div>
 </div>
 <div id="vol-sheet" style="display:none" role="dialog" aria-labelledby="vol-title">
   <div id="vol-title" class="big-title">Volume</div>
@@ -1124,6 +1169,7 @@
 <script src="naat.js"></script>
 <script src="doorbell.js"></script>
 <script src="volume.js"></script>
+<script src="alerts.js"></script>
 <script src="saver-photos.js"></script>
 <script src="screensaver.js"></script>
 <script src="app.js"></script>

@@ -67,18 +67,42 @@ function prayerTab(ctx) {
     }).join(''));
   }
 
+  function renderFrame() {
+    if (typeof FRAME_ATHAN === 'undefined' || !ctx.cfg.athan) { $('pr-athan-frame').style.display = 'none'; return; }
+    ctx.setHTML('pr-athan-frame', FRAME_ATHAN.map(function (a) {
+      var on = frameAthanOn(a.key);
+      return '<button class="pr-sw' + (on ? ' on' : '') + '" data-k="' + a.key + '"><span class="pr-sw-n">' +
+        esc(a.name) + '</span><span class="pr-sw-s">' + (on ? 'On' : 'Off') + '</span></button>';
+    }).join(''));
+  }
+  $('pr-athan-frame').onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.pr-sw') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-k');
+    var id = frameAthanEntity(k);
+    if (id) {
+      if (!state || !state.subId) { ctx.toast('Not connected to Home Assistant yet'); return; }
+      ctx.sendAll(serviceCall(state, 'input_boolean', frameAthanOn(k) ? 'turn_off' : 'turn_on', id, {}).send);
+      return; // HA's state update redraws the switch
+    }
+    setFrameAthan(k, !frameAthanOn(k));
+    renderFrame();
+  };
+  renderFrame();
+
   $('pr-athan').onclick = function (ev) {
     var b = ev.target.closest ? ev.target.closest('.pr-sw') : null;
     if (!b || !state) return;
     var id = b.getAttribute('data-id');
     var on = ctx.store[id] && ctx.store[id].s === 'on';
-    ctx.sendAll(serviceCall(state, 'automation', on ? 'turn_off' : 'turn_on', id, {}).send);
+    var dom = id.split('.')[0]; // automations, and input_boolean switches such as the Alexa dua
+    ctx.sendAll(serviceCall(state, dom, on ? 'turn_off' : 'turn_on', id, {}).send);
   };
   $('pr-home').onclick = function () { ctx.showView('prayer'); };
 
   return {
     onConnecting: function (s) { state = s; },
-    onUpdate: function (u, changed) { if (u.kind === 'entities') render(); },
+    onUpdate: function (u, changed) { if (u.kind === 'entities') { render(); renderFrame(); } },
     onTick: function () { render(); },
   };
 }
