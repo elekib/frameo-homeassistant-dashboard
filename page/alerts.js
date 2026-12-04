@@ -1,7 +1,7 @@
 'use strict';
 // frame-1: reminder and event alerts. HA's "Frame: reminders and event alerts" automation writes
 // "title|due epoch|sent epoch" into input_text.frame_alert; the frame shows it full screen with a chime
-// (wakes the backlight and the screensaver). Tap to dismiss; it closes itself after 10 minutes.
+// (wakes the backlight and the screensaver). Tap to dismiss; it closes itself after showMinutes (6).
 
 function alertsCard(ctx) {
   var A = ctx.cfg.alerts;
@@ -30,7 +30,7 @@ function alertsCard(ctx) {
     clearInterval(ring);
     ring = setInterval(function () { if (++n >= 2) clearInterval(ring); play(); }, 4000); // three chimes in all
     clearTimeout(timer);
-    timer = setTimeout(close, 10 * 60000);
+    timer = setTimeout(close, (A.showMinutes || 6) * 60000);
   }
 
   $('alert-pop').onclick = close;

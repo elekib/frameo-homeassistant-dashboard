@@ -29,6 +29,7 @@ function screensaver(ctx) {
   var lastTouch = Date.now();
   var photoTimer = null;
   var textTimer = null;
+  var clockTimer = null;
   var order = [];
   var layer = 0;
   var duaCache = {};
@@ -102,7 +103,8 @@ function screensaver(ctx) {
     tick();
     nextPhoto();
     nextText();
-    photoTimer = setInterval(function () { tick(); nextPhoto(); }, (S.photoSeconds || 40) * 1000);
+    photoTimer = setInterval(nextPhoto, (S.photoSeconds || 40) * 1000);
+    clockTimer = setInterval(tick, 1000); // the clock follows the minute, not the photo
     textTimer = setInterval(nextText, (S.textSeconds || 80) * 1000);
   }
 
@@ -112,6 +114,7 @@ function screensaver(ctx) {
     on = false;
     clearInterval(photoTimer);
     clearInterval(textTimer);
+    clearInterval(clockTimer);
     $('saver').style.display = 'none';
     $('saver-img-0').style.backgroundImage = '';
     $('saver-img-1').style.backgroundImage = '';
@@ -119,7 +122,7 @@ function screensaver(ctx) {
   }
 
   function blocked() {
-    var ids = ['door-pop', 'athan-slide', 'cam-full', 'vol-sheet', 'set-sheet', 'todo-sheet', 'sheet'];
+    var ids = ['door-pop', 'athan-slide', 'alert-pop', 'cam-full', 'vol-sheet', 'set-sheet', 'todo-sheet', 'sheet'];
     for (var i = 0; i < ids.length; i++) { var el = $(ids[i]); if (el && el.style.display !== 'none') return true; }
     if (bridge && bridge.isBacklightOff && bridge.isBacklightOff()) return true;
     var N = ctx.cfg.night;
